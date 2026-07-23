@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TailorBook v2 — Zomato for Tailors</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --primary: #e23744; --primary-dark: #c62828; --secondary: #ff6b6b;
+  --success: #28a745; --warning: #f5a623; --info: #17a2b8; --danger: #dc3545;
+  --bg: #f8f9fa; --card: #fff; --text: #1a1a1a; --text-light: #666; --border: #e0e0e0;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08); --shadow-hover: 0 10px 25px rgba(0,0,0,0.15);
+  --radius: 12px; --transition: all 0.3s ease;
+  --men: linear-gradient(135deg, #3b82f6, #1e40af);
+  --women: linear-gradient(135deg, #ec4899, #be185d);
+  --children: linear-gradient(135deg, #f59e0b, #d97706);
+  --unisex: linear-gradient(135deg, #10b981, #047857);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+.container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+button { cursor: pointer; font-family: inherit; border: none; }
+input, textarea, select { font-family: inherit; }
+
+/* NAVBAR */
+.navbar { background: white; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 1000; }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; max-width: 1280px; margin: 0 auto; gap: 15px; flex-wrap: wrap; }
+.nav-brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: bold; color: var(--primary); cursor: pointer; }
+.nav-role { display: flex; gap: 4px; background: #f0f0f0; padding: 4px; border-radius: 20px; }
+.role-btn { padding: 6px 14px; border-radius: 16px; font-size: 12px; font-weight: 600; background: transparent; color: var(--text-light); transition: var(--transition); }
+.role-btn.active { background: var(--primary); color: white; }
+.nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav-link { padding: 7px 12px; border-radius: 18px; font-size: 12px; font-weight: 500; color: var(--text); background: transparent; transition: var(--transition); }
+.nav-link:hover { background: #f0f0f0; }
+.nav-link.active { background: var(--primary); color: white; }
+.nav-actions { display: flex; gap: 8px; align-items: center; }
+.btn { padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 12px; transition: var(--transition); display: inline-flex; align-items: center; gap: 6px; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-secondary { background: #f0f0f0; color: var(--text); }
+.btn-success { background: var(--success); color: white; }
+.btn-warning { background: var(--warning); color: white; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.cart-btn { position: relative; }
+.cart-badge { position: absolute; top: -5px; right: -5px; background: var(--primary); color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+.loyalty-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+
+/* HERO */
+.hero { background: linear-gradient(135deg, #e23744 0%, #ff6b6b 100%); color: white; padding: 50px 20px 30px; text-align: center; }
+.hero h1 { font-size: 36px; margin-bottom: 10px; }
+.hero p { font-size: 16px; margin-bottom: 20px; opacity: 0.95; }
+.hero-search { display: flex; max-width: 700px; margin: 0 auto; background: white; border-radius: 50px; padding: 5px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); gap: 8px; flex-wrap: wrap; }
+.hero-search select, .hero-search input { padding: 11px 14px; border: none; background: transparent; outline: none; font-size: 14px; }
+.hero-search input { flex: 1; min-width: 200px; }
+.hero-search button { padding: 11px 24px; background: var(--primary); color: white; border-radius: 50px; font-weight: 600; }
+
+/* CATEGORY HERO */
+.category-hero { padding: 40px 20px; background: white; }
+.category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; max-width: 1280px; margin: 0 auto; }
+.category-card { border-radius: var(--radius); padding: 28px 20px; color: white; cursor: pointer; transition: var(--transition); text-align: center; position: relative; overflow: hidden; }
+.category-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); }
+.category-card.men { background: var(--men); }
+.category-card.women { background: var(--women); }
+.category-card.children { background: var(--children); }
+.category-card.unisex { background: var(--unisex); }
+.category-card i { font-size: 42px; margin-bottom: 10px; display: block; }
+.category-card h3 { font-size: 18px; margin-bottom: 4px; }
+.category-card p { font-size: 12px; opacity: 0.9; }
+.category-card .count { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.25); padding: 3px 8px; border-radius: 10px; font-size: 10px; }
+
+/* SUB-CATEGORY CHIPS */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; scrollbar-width: thin; }
+.chip { padding: 6px 14px; background: white; border: 1px solid var(--border); border-radius: 20px; font-size: 12px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: var(--transition); }
+.chip:hover { border-color: var(--primary); }
+.chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* SECTIONS */
+.section { padding: 30px 0; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.section-title { font-size: 22px; font-weight: 700; }
+
+/* TAILOR CARDS */
+.tailors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.tailor-card { background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); cursor: pointer; transition: var(--transition); position: relative; }
+.tailor-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.tailor-cover { height: 150px; position: relative; display: flex; align-items: center; justify-content: center; color: white; font-size: 50px; }
+.tailor-badges { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.badge { padding: 3px 9px; border-radius: 16px; font-size: 10px; font-weight: 600; color: white; }
+.badge-verified { background: var(--success); }
+.badge-city { background: rgba(0,0,0,0.6); }
+.offer-ribbon { position: absolute; top: 10px; right: 10px; background: linear-gradient(135deg, #ff6b6b, #e23744); color: white; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+.tailor-info { padding: 14px; }
+.tailor-info h3 { font-size: 16px; margin-bottom: 5px; }
+.rating-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.rating-badge { background: var(--success); color: white; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.tailor-meta { font-size: 11px; color: var(--text-light); margin-bottom: 6px; }
+.tailor-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { background: #f0f0f0; padding: 3px 8px; border-radius: 10px; font-size: 10px; color: var(--text-light); }
+.category-split { display: flex; gap: 4px; margin-top: 8px; font-size: 10px; }
+.cat-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+/* ITEMS GRID */
+.items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.item-card { background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: var(--transition); }
+.item-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.item-img { height: 180px; display: flex; align-items: center; justify-content: center; font-size: 44px; color: white; position: relative; }
+.item-badge { position: absolute; top: 8px; left: 8px; background: var(--warning); color: white; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+.item-cat-badge { position: absolute; top: 8px; right: 8px; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; color: white; }
+.item-info { padding: 12px; }
+.item-info h4 { font-size: 13px; margin-bottom: 4px; line-height: 1.3; }
+.item-price { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.item-price .current { font-size: 15px; font-weight: 700; }
+.item-price .original { font-size: 11px; color: var(--text-light); text-decoration: line-through; }
+.item-price .off { font-size: 10px; color: var(--success); font-weight: 600; }
+.add-btn { width: 100%; padding: 7px; background: white; color: var(--success); border: 1px dashed var(--success); border-radius: 6px; font-weight: 600; font-size: 12px; transition: var(--transition); }
+.add-btn:hover { background: var(--success); color: white; }
+
+/* OFFER CARDS */
+.offer-card { background: linear-gradient(135deg, #fff5f5, #ffe5e7); border: 1px solid #ffd0d5; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; transition: var(--transition); }
+.offer-card:hover { border-color: var(--primary); }
+.offer-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.offer-content { flex: 1; }
+.offer-title { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
+.offer-desc { font-size: 11px; color: var(--text-light); }
+.offer-tc { font-size: 10px; color: var(--text-light); margin-top: 3px; font-style: italic; }
+.offer-actions { display: flex; flex-direction: column; gap: 4px; }
+.applied-badge { background: var(--success); color: white; padding: 4px 10px; border-radius: 12px; font-size: 10px; font-weight: 600; }
+
+/* TIER CARDS */
+.tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0; }
+.tier-card { background: white; border: 2px solid var(--border); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: var(--transition); position: relative; }
+.tier-card:hover { border-color: var(--primary); }
+.tier-card.selected { border-color: var(--primary); background: #fff5f5; }
+.tier-card.popular { border-color: var(--warning); }
+.tier-card.popular::before { content: '⭐ POPULAR'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--warning); color: white; padding: 2px 10px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+.tier-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; text-transform: uppercase; }
+.tier-price { font-size: 22px; font-weight: 700; color: var(--primary); margin: 6px 0; }
+.tier-days { font-size: 11px; color: var(--text-light); margin-bottom: 10px; }
+.tier-features { list-style: none; font-size: 11px; }
+.tier-features li { padding: 3px 0; display: flex; align-items: center; gap: 6px; }
+.tier-features li i { color: var(--success); font-size: 10px; }
+
+/* ADD-ONS */
+.addon-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+.addon-item { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 10px; cursor: pointer; transition: var(--transition); display: flex; gap: 10px; align-items: center; }
+.addon-item:hover { border-color: var(--primary); }
+.addon-item.selected { border-color: var(--primary); background: #fff5f5; }
+.addon-check { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.addon-item.selected .addon-check { background: var(--primary); border-color: var(--primary); color: white; }
+.addon-info { flex: 1; }
+.addon-name { font-size: 12px; font-weight: 600; }
+.addon-price { font-size: 11px; color: var(--primary); font-weight: 700; }
+
+/* MODAL */
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+.modal.active { display: flex; }
+.modal-content { background: white; border-radius: var(--radius); max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; animation: modalIn 0.3s ease; }
+@keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+.modal-close { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; box-shadow: var(--shadow); }
+.modal-body { padding: 24px; }
+
+/* FORMS */
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; margin-bottom: 4px; font-weight: 500; font-size: 12px; }
+.form-control { width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+.form-control:focus { outline: none; border-color: var(--primary); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* CART */
+.cart-tailor-group { background: white; border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.cart-tailor-header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+.cart-tailor-header h4 { font-size: 14px; }
+.cart-tailor-header span { font-size: 11px; opacity: 0.9; }
+.cart-item { display: flex; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); align-items: center; }
+.cart-item:last-child { border-bottom: none; }
+.cart-item-img { width: 50px; height: 50px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; flex-shrink: 0; }
+.cart-item-info { flex: 1; font-size: 12px; }
+.cart-item-info h5 { font-size: 12px; margin-bottom: 2px; }
+.cart-item-info p { font-size: 10px; color: var(--text-light); }
+.cart-item-meta { font-size: 10px; color: var(--text-light); margin-top: 2px; }
+.cart-item-price { font-weight: 700; color: var(--primary); font-size: 13px; }
+.qty-ctrl { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+.qty-btn { width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+
+/* BOOKING CARD */
+.booking-card { background: white; border-radius: var(--radius); padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); border-left: 4px solid var(--warning); }
+.booking-card.accepted { border-left-color: var(--success); }
+.booking-card.rejected { border-left-color: var(--danger); }
+.booking-card.delayed { border-left-color: var(--warning); }
+.booking-card.completed { border-left-color: var(--info); }
+.booking-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+.booking-id { font-weight: 700; font-size: 13px; }
+.status-pill { padding: 3px 9px; border-radius: 12px; font-size: 10px; font-weight: 600; color: white; }
+.status-pending { background: var(--warning); }
+.status-accepted { background: var(--success); }
+.status-rejected { background: var(--danger); }
+.status-delayed { background: var(--warning); }
+.status-cancelled { background: #6c757d; }
+.status-completed { background: var(--info); }
+.booking-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+
+/* STATS */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stat-card { background: white; padding: 16px; border-radius: var(--radius); box-shadow: var(--shadow); }
+.stat-icon { width: 40px; height: 40px; border-radius: 10px; background: #ffe5e7; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 8px; }
+.stat-label { color: var(--text-light); font-size: 11px; margin-bottom: 3px; }
+.stat-value { font-size: 20px; font-weight: 700; }
+.stat-sub { font-size: 10px; color: var(--success); margin-top: 2px; }
+
+/* TABLE */
+.data-table { width: 100%; background: white; border-radius: var(--radius); overflow-x: auto; box-shadow: var(--shadow); }
+.data-table table { width: 100%; border-collapse: collapse; min-width: 600px; }
+.data-table th { background: #f8f9fa; padding: 9px 12px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text-light); text-transform: uppercase; }
+.data-table td { padding: 10px 12px; border-top: 1px solid var(--border); font-size: 12px; }
+
+/* TOAST */
+.toast-container { position: fixed; top: 80px; right: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: white; padding: 11px 16px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 9px; min-width: 250px; animation: toastIn 0.3s ease; border-left: 4px solid var(--success); }
+.toast.error { border-left-color: var(--danger); }
+@keyframes toastIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+
+/* TABS */
+.tabs { display: flex; gap: 3px; border-bottom: 2px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
+.tab { padding: 10px 16px; background: none; color: var(--text-light); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -2px; white-space: nowrap; font-size: 13px; }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* LOYALTY */
+.loyalty-card { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 18px; border-radius: var(--radius); margin-bottom: 16px; }
+.loyalty-tier { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.loyalty-progress { background: rgba(255,255,255,0.3); height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+.loyalty-progress-bar { background: white; height: 100%; transition: width 0.5s; }
+
+/* WIZARD */
+.wizard-steps { display: flex; justify-content: space-between; margin-bottom: 24px; position: relative; }
+.wizard-steps::before { content: ''; position: absolute; top: 16px; left: 10%; right: 10%; height: 2px; background: var(--border); z-index: 0; }
+.wizard-step { flex: 1; text-align: center; position: relative; z-index: 1; }
+.wizard-step .circle { width: 32px; height: 32px; border-radius: 50%; background: white; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; margin: 0 auto 4px; font-weight: 700; font-size: 12px; }
+.wizard-step.active .circle { background: var(--primary); color: white; border-color: var(--primary); }
+.wizard-step.done .circle { background: var(--success); color: white; border-color: var(--success); }
+.wizard-step .label { font-size: 10px; color: var(--text-light); }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 40px 20px; }
+.empty-state i { font-size: 50px; color: #ddd; margin-bottom: 12px; }
+.empty-state h3 { margin-bottom: 6px; font-size: 16px; }
+.empty-state p { color: var(--text-light); margin-bottom: 16px; font-size: 13px; }
+
+/* VIEWS */
+.view { display: none; }
+.view.active { display: block; }
+
+/* INVOICE */
+.invoice { background: white; padding: 30px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+.invoice-header { display: flex; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid var(--primary); }
+.invoice-logo { color: var(--primary); font-size: 22px; font-weight: 700; }
+.invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+.invoice-table th { background: var(--primary); color: white; padding: 8px; text-align: left; font-size: 11px; }
+.invoice-table td { padding: 8px; border-bottom: 1px solid var(--border); font-size: 12px; }
+.summary-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 12px; }
+.summary-row.discount { color: var(--success); }
+.summary-row.total { border-top: 2px solid var(--border); margin-top: 8px; padding-top: 10px; font-size: 16px; font-weight: 700; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .hero h1 { font-size: 26px; }
+  .form-row { grid-template-columns: 1fr; }
+  .nav-links { order: 3; width: 100%; justify-content: center; }
+  .tier-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-brand" onclick="goHome()"><i class="fas fa-cut"></i> TailorBook <span style="font-size:10px; background:var(--warning); color:white; padding:2px 6px; border-radius:8px;">v2</span></div>
+    <div class="nav-role">
+      <button class="role-btn active" id="roleCustomer" onclick="switchRole('customer')"><i class="fas fa-user"></i> Customer</button>
+      <button class="role-btn" id="roleTailor" onclick="switchRole('tailor')"><i class="fas fa-user-tie"></i> Tailor</button>
+    </div>
+    <div class="nav-links" id="customerNav">
+      <button class="nav-link active" data-view="home" onclick="navigate('home')">Home</button>
+      <button class="nav-link" data-view="browse" onclick="navigate('browse')">Browse</button>
+      <button class="nav-link" data-view="mybookings" onclick="navigate('mybookings')">My Bookings</button>
+      <button class="nav-link" data-view="mybills" onclick="navigate('mybills')">My Bills</button>
+      <button class="nav-link" data-view="loyalty" onclick="navigate('loyalty')">Loyalty</button>
+    </div>
+    <div class="nav-links" id="tailorNav" style="display:none;">
+      <button class="nav-link active" data-view="tdash" onclick="navigate('tdash')">Dashboard</button>
+      <button class="nav-link" data-view="tbookings" onclick="navigate('tbookings')">Bookings</button>
+      <button class="nav-link" data-view="tcatalog" onclick="navigate('tcatalog')">Catalog</button>
+      <button class="nav-link" data-view="toffers" onclick="navigate('toffers')">Offers</button>
+      <button class="nav-link" data-view="tbilling" onclick="navigate('tbilling')">Billing</button>
+      <button class="nav-link" data-view="tprofit" onclick="navigate('tprofit')">Profit</button>
+      <button class="nav-link" data-view="tsearch" onclick="navigate('tsearch')">Insights</button>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-secondary cart-btn" onclick="openCart()" id="cartBtn">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+      <button class="btn btn-primary" id="authBtn" onclick="openAuth()">Login</button>
+    </div>
+  </div>
+</nav>
+
+<!-- CUSTOMER: HOME -->
+<div class="view active" id="view-home">
+  <section class="hero">
+    <h1>Discover Expert Tailors Near You</h1>
+    <p>Shop by category • Book custom services • Apply exclusive offers</p>
+    <div class="hero-search">
+      <select id="citySelect">
+        <option value="">All Cities</option>
+        <option value="Mumbai">Mumbai</option>
+        <option value="Delhi">Delhi</option>
+        <option value="Bangalore">Bangalore</option>
+        <option value="Chennai">Chennai</option>
+      </select>
+      <input type="text" id="heroSearch" placeholder="Search tailors, services, products...">
+      <button onclick="doSearch()"><i class="fas fa-search"></i> Search</button>
+    </div>
+  </section>
+
+  <section class="category-hero">
+    <div class="container">
+      <h2 class="section-title" style="text-align:center; margin-bottom:20px;">Shop by Category</h2>
+      <div class="category-grid" id="categoryGrid"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title" id="homeTitle">Top Tailors</h2>
+        <button class="btn btn-outline" onclick="navigate('browse')">View All <i class="fas fa-arrow-right"></i></button>
+      </div>
+      <div class="chips" id="subCategoryChips"></div>
+      <div class="tailors-grid" id="homeTailors"></div>
+    </div>
+  </section>
+
+  <section class="section" style="background:white;">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">🔥 Hot Offers Today</h2>
+      </div>
+      <div id="featuredOffers"></div>
+    </div>
+  </section>
+</div>
+
+<!-- CUSTOMER: BROWSE -->
+<div class="view" id="view-browse">
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">All Tailors</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="form-control" style="width:auto;" id="browseCity" onchange="renderBrowse()">
+            <option value="">All Cities</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Bangalore">Bangalore</option>
+          </select>
+          <input type="text" class="form-control" style="width:180px;" placeholder="Search..." id="browseSearch" oninput="renderBrowse()">
+        </div>
+      </div>
+      <div class="chips" id="browseChips"></div>
+      <div class="tailors-grid" id="browseGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- CUSTOMER: MY BOOKINGS -->
+<div class="view" id="view-mybookings">
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:16px;">My Bookings</h2>
+      <div id="myBookingsList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- CUSTOMER: MY BILLS -->
+<div class="view" id="view-mybills">
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:16px;">My Bills & Invoices</h2>
+      <div class="stats-grid" id="billStats"></div>
+      <div class="data-table" id="billsTable"></div>
+    </div>
+  </section>
+</div>
+
+<!-- CUSTOMER: LOYALTY -->
+<div class="view" id="view-loyalty">
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:16px;">My Loyalty Rewards</h2>
+      <div id="loyaltyContent"></div>
+    </div>
+  </section>
+</div>
+
+<!-- TAILOR: DASHBOARD -->
+<div class="view" id="view-tdash">
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:16px;">Tailor Dashboard</h2>
+      <div class="stats-grid" id="tailorStats"></div>
+      <div class="section-header"><h3>Pending Bookings</h3></div>
+      <div id="pendingBookings"></div>
+    </div>
+  </section>
+</div>
+
+<!-- TAILOR: BOOKINGS -->
+<div class="view" id="view-tbookings">
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:16px;">All Bookings</h2>
+      <div style="display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="filterBookings('all', this)">All</button>
+        <button class="btn btn-secondary btn-sm" onclick="filterBookings('pending', this)">Pending</button>
+        <button class="btn btn-secondary btn-sm" onclick="filterBookings('accepted', this)">Accepted</button>
+        <button class="btn btn-secondary btn-sm" onclick="filterBookings('delayed', this)">Delayed</button>
+        <button class="btn btn-secondary btn-sm" onclick="filterBookings('completed', this)">Completed</button>
+      </div>
+      <div id="allBookingsList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- TAILOR: CATALOG -->
+<div class="view" id="view-tcatalog">
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:16px;">My Catalog</h2>
+      <div class="tabs">
+        <button class="tab active" onclick="switchCatalogTab('portfolio', this)">📸 Portfolio</button>
+        <button class="tab" onclick="switchCatalogTab('products', this)">👗 Products</button>
+        <button class="tab" onclick="switchCatalogTab('services', this)">✂️ Services</button>
+        <button class="tab" onclick="switchCatalogTab('addons', this)">⚡ Add-ons</button>
+        <button class="tab" onclick="switchCatalogTab('bundles', this)">🎁 Bundles</button>
+        <button class="tab" onclick="switchCatalogTab('fabrics', this)">🧵 Fabrics</button>
+      </div>
+      <div id="catalogContent"></div>
+    </div>
+  </section>
+</div>
+
+<!-- TAILOR: OFFERS -->
+<div class="view" id="view-toffers">
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">My Offers</h2>
+        <button class="btn btn-primary" onclick="openCreateOffer()"><i class="fas fa-plus"></i> Create Offer</button>
+      </div>
+      <div class="stats-grid" id="offerStats"></div>
+      <div id="myOffersList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- TAILOR: BILLING -->
+<div class="view" id="view-tbilling">
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:16px;">Billing & Invoices</h2>
+      <div class="stats-grid" id="tailorBillStats"></div>
+      <div class="data-table" id="tailorBillsTable"></div>
+    </div>
+  </section>
+</div>
+
+<!-- TAILOR: PROFIT -->
+<div class="view" id="view-tprofit">
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:16px;">Profit Calculator</h2>
+      <div class="stats-grid" id="profitStats"></div>
+      <div class="data-table" id="profitBreakdown"></div>
+    </div>
+  </section>
+</div>
+
+<!-- TAILOR: INSIGHTS -->
+<div class="view" id="view-tsearch">
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:16px;">Customer Search Insights</h2>
+      <p style="color:var(--text-light); font-size:12px; margin-bottom:14px;">See what customers are searching — use this to add relevant services/products.</p>
+      <div class="data-table" id="searchHistoryTable"></div>
+    </div>
+  </section>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="authModal"><div class="modal-content" style="max-width:480px;"><div class="modal-close" onclick="closeModal('authModal')"><i class="fas fa-times"></i></div><div class="modal-body" id="authBody"></div></div></div>
+<div class="modal" id="onboardModal"><div class="modal-content" style="max-width:700px;"><div class="modal-close" onclick="closeModal('onboardModal')"><i class="fas fa-times"></i></div><div class="modal-body" id="onboardBody"></div></div></div>
+<div class="modal" id="tailorMenuModal"><div class="modal-content" style="max-width:1000px;"><div class="modal-close" onclick="closeModal('tailorMenuModal')"><i class="fas fa-times"></i></div><div class="modal-body" id="tailorMenuBody"></div></div></div>
+<div class="modal" id="cartModal"><div class="modal-content" style="max-width:700px;"><div class="modal-close" onclick="closeModal('cartModal')"><i class="fas fa-times"></i></div><div class="modal-body"><h2 style="margin-bottom:12px;"><i class="fas fa-shopping-cart"></i> Your Cart</h2><div id="cartContent"></div></div></div></div>
+<div class="modal" id="checkoutModal"><div class="modal-content" style="max-width:700px;"><div class="modal-close" onclick="closeModal('checkoutModal')"><i class="fas fa-times"></i></div><div class="modal-body" id="checkoutBody"></div></div></div>
+<div class="modal" id="addItemModal"><div class="modal-content" style="max-width:600px;"><div class="modal-close" onclick="closeModal('addItemModal')"><i class="fas fa-times"></i></div><div class="modal-body" id="addItemBody"></div></div></div>
+<div class="modal" id="bookingActionModal"><div class="modal-content" style="max-width:500px;"><div class="modal-close" onclick="closeModal('bookingActionModal')"><i class="fas fa-times"></i></div><div class="modal-body" id="bookingActionBody"></div></div></div>
+<div class="modal" id="invoiceModal"><div class="modal-content" style="max-width:800px;"><div class="modal-close" onclick="closeModal('invoiceModal')"><i class="fas fa-times"></i></div><div class="modal-body"><div style="display:flex; gap:8px; margin-bottom:14px;"><button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print</button><button class="btn btn-secondary" onclick="toast('PDF ready')"><i class="fas fa-download"></i> Download</button></div><div id="invoiceContent"></div></div></div></div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================================
+   STATE STORE
+   ============================================================ */
+const Store = {
+  currentRole: 'customer',
+  currentUser: JSON.parse(localStorage.getItem('tb2_user') || 'null'),
+  currentTailorId: null,
+  currentViewTailor: null,
+  activeCategory: null, // 'men' | 'women' | 'children' | 'unisex' | null
+  activeSubCategory: null,
+  tailors: JSON.parse(localStorage.getItem('tb2_tailors') || 'null') || seedTailors(),
+  categories: seedCategories(),
+  cart: JSON.parse(localStorage.getItem('tb2_cart') || '[]'),
+  bookings: JSON.parse(localStorage.getItem('tb2_bookings') || '[]'),
+  invoices: JSON.parse(localStorage.getItem('tb2_invoices') || '[]'),
+  searchHistory: JSON.parse(localStorage.getItem('tb2_search') || '[]'),
+  loyalty: JSON.parse(localStorage.getItem('tb2_loyalty') || '{"points":0,"tier":"bronze","history":[]}'),
+  
+  save() {
+    localStorage.setItem('tb2_user', JSON.stringify(this.currentUser));
+    localStorage.setItem('tb2_tailors', JSON.stringify(this.tailors));
+    localStorage.setItem('tb2_cart', JSON.stringify(this.cart));
+    localStorage.setItem('tb2_bookings', JSON.stringify(this.bookings));
+    localStorage.setItem('tb2_invoices', JSON.stringify(this.invoices));
+    localStorage.setItem('tb2_search', JSON.stringify(this.searchHistory));
+    localStorage.setItem('tb2_loyalty', JSON.stringify(this.loyalty));
+  },
+  updateCartBadge() {
+    const count = this.cart.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('cartBadge').textContent = count;
+  },
+  getTailor(id) { return this.tailors.find(t => t.id === id); },
+  getMyTailor() { return this.currentTailorId ? this.getTailor(this.currentTailorId) : null; }
+};
+
+/* ============================================================
+   SEED DATA
+   ============================================================ */
+function seedCategories() {
+  return [
+    { id: 'men', name: 'Men', slug: 'men', icon: 'fa-user-tie', gradient: 'men',
+      sub: ['Suits', 'Shirts', 'Kurtas', 'Sherwanis', 'Blazers', 'Trousers'] },
+    { id: 'women', name: 'Women', slug: 'women', icon: 'fa-person-dress', gradient: 'women',
+      sub: ['Lehengas', 'Saree Blouses', 'Anarkalis', 'Salwar Suits', 'Gowns', 'Kurtis'] },
+    { id: 'children', name: 'Children', slug: 'children', icon: 'fa-child', gradient: 'children',
+      sub: ['Kids Ethnic', 'Kids Western', 'School Uniforms', 'Party Wear'] },
+    { id: 'unisex', name: 'Unisex', slug: 'unisex', icon: 'fa-users', gradient: 'unisex',
+      sub: ['T-shirts', 'Loungewear', 'Accessories'] }
+  ];
+}
+
+function seedTailors() {
+  return [
+    {
+      id: 1, shopName: 'Premium Tailors', owner: 'Rajesh Kumar', email: 'rajesh@premium.com',
+      phone: '9876543210', city: 'Mumbai', state: 'Maharashtra', address: '123 Fashion St, Andheri',
+      rating: 4.8, reviews: 245, verified: true, gstin: '27AABCT1234A1Z5',
+      description: '20+ years of expertise in custom stitching',
+      cover: '#667eea,#764ba2',
+      categorySplit: { men: 60, women: 30, children: 10 },
+      portfolio: [
+        { id: 101, title: 'Silk Wedding Sherwani', category: 'men', sub: 'Sherwanis', price: 15000, color: '#f5576c,#f093fb' },
+        { id: 102, title: 'Business Suit', category: 'men', sub: 'Suits', price: 8000, color: '#30cfd0,#330867' },
+        { id: 103, title: 'Designer Lehenga', category: 'women', sub: 'Lehengas', price: 25000, color: '#fa709a,#fee140' }
+      ],
+      products: [
+        { id: 201, name: 'Embroidered Anarkali', category: 'women', sub: 'Anarkalis', original: 5000, price: 3500, stock: 10, color: '#ff9a9e,#fecfef', icon: 'fa-vest-patches' },
+        { id: 202, name: 'Cotton Kurta', category: 'men', sub: 'Kurtas', original: 2000, price: 1400, stock: 25, color: '#a18cd1,#fbc2eb', icon: 'fa-shirt' },
+        { id: 203, name: 'Kids Party Frock', category: 'children', sub: 'Party Wear', original: 1500, price: 999, stock: 15, color: '#fbc2eb,#a6c1ee', icon: 'fa-child-dress' }
+      ],
+      services: [
+        { id: 301, name: 'Custom Shirt Stitching', category: 'men', sub: 'Shirts',
+          tiers: [
+            { tier: 'basic', name: 'Basic', price: 800, days: 5, features: ['Standard stitching', 'Regular delivery'] },
+            { tier: 'premium', name: 'Premium', price: 1200, days: 3, features: ['Better finish', '2 fittings', 'Priority delivery'], popular: true },
+            { tier: 'luxury', name: 'Luxury', price: 2500, days: 2, features: ['Master tailor', 'Hand-finishing', 'Home measurement', 'Express delivery'] }
+          ]},
+        { id: 302, name: 'Trouser Stitching', category: 'men', sub: 'Trousers',
+          tiers: [
+            { tier: 'basic', name: 'Basic', price: 600, days: 3, features: ['Standard fit'] },
+            { tier: 'premium', name: 'Premium', price: 900, days: 2, features: ['Perfect fit', '1 fitting'], popular: true }
+          ]},
+        { id: 303, name: 'Bridal Lehenga', category: 'women', sub: 'Lehengas',
+          tiers: [
+            { tier: 'premium', name: 'Premium', price: 15000, days: 15, features: ['Heavy embroidery', '3 fittings'], popular: true },
+            { tier: 'luxury', name: 'Luxury', price: 35000, days: 20, features: ['Designer work', 'Home visits', 'Unlimited fittings'] }
+          ]}
+      ],
+      addons: [
+        { id: 501, name: 'Express Delivery', price: 300, icon: 'fa-bolt', desc: '1-day turnaround' },
+        { id: 502, name: 'Home Measurement', price: 200, icon: 'fa-house', desc: 'Tailor visits you' },
+        { id: 503, name: 'Extra Fitting', price: 150, icon: 'fa-ruler', desc: 'Additional session' },
+        { id: 504, name: 'Premium Lining', price: 250, icon: 'fa-layer-group', desc: 'Better inner finish' },
+        { id: 505, name: 'Monogram', price: 400, icon: 'fa-font', desc: 'Custom embroidery' }
+      ],
+      bundles: [
+        { id: 601, name: 'Office Combo', original: 4000, price: 3200, desc: '3 Shirts + 2 Trousers', category: 'men' },
+        { id: 602, name: 'Wedding Package', original: 30000, price: 25000, desc: 'Sherwani + Turban + Mojris', category: 'men' }
+      ],
+      fabrics: [
+        { id: 401, name: 'Cotton', pricePerMeter: 250, stock: 100, color: '#f5f5dc' },
+        { id: 402, name: 'Silk', pricePerMeter: 1200, stock: 30, color: '#ffdc73' },
+        { id: 403, name: 'Wool', pricePerMeter: 800, stock: 50, color: '#8b7355' }
+      ],
+      offers: [
+        { id: 701, name: '20% OFF Women\'s Wear', type: 'percentage', value: 20, category: 'women', minOrder: 1000, start: Date.now() - 86400000, end: Date.now() + 86400000 * 30, limit: 100, used: 12, code: null },
+        { id: 702, name: '₹500 OFF above ₹3000', type: 'flat', value: 500, minOrder: 3000, category: null, start: Date.now() - 86400000, end: Date.now() + 86400000 * 30, limit: 50, used: 5, code: null },
+        { id: 703, name: 'WELCOME100', type: 'coupon', value: 100, minOrder: 500, category: null, start: Date.now() - 86400000, end: Date.now() + 86400000 * 60, limit: 200, used: 45, code: 'WELCOME100' }
+      ]
+    },
+    {
+      id: 2, shopName: 'Fashion Stitch', owner: 'Priya Sharma', email: 'priya@fashion.com',
+      phone: '9876543211', city: 'Delhi', state: 'Delhi', address: '456 Karol Bagh',
+      rating: 4.6, reviews: 189, verified: true, gstin: '07AABCT5678B1Z6',
+      description: 'Specialized in designer wear and bridal outfits',
+      cover: '#f093fb,#f5576c',
+      categorySplit: { men: 10, women: 80, children: 10 },
+      portfolio: [
+        { id: 104, title: 'Bridal Lehenga', category: 'women', sub: 'Lehengas', price: 35000, color: '#fa709a,#fee140' }
+      ],
+      products: [
+        { id: 204, name: 'Designer Lehenga', category: 'women', sub: 'Lehengas', original: 25000, price: 18750, stock: 3, color: '#ffecd2,#fcb69f', icon: 'fa-person-dress' }
+      ],
+      services: [
+        { id: 304, name: 'Bridal Lehenga', category: 'women', sub: 'Lehengas',
+          tiers: [
+            { tier: 'premium', name: 'Premium', price: 25000, days: 20, features: ['Heavy work', '5 fittings'], popular: true },
+            { tier: 'luxury', name: 'Luxury', price: 50000, days: 30, features: ['Master designer', 'Unlimited changes'] }
+          ]},
+        { id: 305, name: 'Anarkali Suit', category: 'women', sub: 'Anarkalis',
+          tiers: [
+            { tier: 'basic', name: 'Basic', price: 2500, days: 5, features: ['Standard'] },
+            { tier: 'premium', name: 'Premium', price: 4500, days: 4, features: ['Designer finish', '2 fittings'], popular: true }
+          ]}
+      ],
+      addons: [
+        { id: 506, name: 'Express Delivery', price: 500, icon: 'fa-bolt', desc: 'Priority' },
+        { id: 507, name: 'Home Visit', price: 300, icon: 'fa-house', desc: 'Tailor comes to you' }
+      ],
+      bundles: [],
+      fabrics: [
+        { id: 404, name: 'Velvet', pricePerMeter: 1800, stock: 20, color: '#800020' },
+        { id: 405, name: 'Georgette', pricePerMeter: 600, stock: 40, color: '#ffb6c1' }
+      ],
+      offers: [
+        { id: 704, name: 'Diwali Special 25% OFF', type: 'seasonal', value: 25, category: 'women', minOrder: 2000, start: Date.now() - 86400000, end: Date.now() + 86400000 * 15, limit: 80, used: 20, code: null },
+        { id: 705, name: 'FIRST500', type: 'coupon', value: 500, minOrder: 2000, category: null, start: Date.now() - 86400000, end: Date.now() + 86400000 * 90, limit: 100, used: 15, code: 'FIRST500' }
+      ]
+    },
+    {
+      id: 3, shopName: 'Royal Kids Wear', owner: 'Arun Patel', email: 'arun@royal.com',
+      phone: '9876543212', city: 'Bangalore', state: 'Karnataka', rating: 4.7, reviews: 312, verified: true,
+      gstin: '29AABCT9012C1Z7', address: '789 Brigade Rd',
+      description: 'Specialists in children\'s clothing',
+      cover: '#f59e0b,#d97706',
+      categorySplit: { men: 10, women: 10, children: 80 },
+      portfolio: [
+        { id: 105, title: 'Kids Sherwani', category: 'children', sub: 'Kids Ethnic', price: 2800, color: '#84fab0,#8fd3f4' }
+      ],
+      products: [
+        { id: 205, name: 'Kids Party Frock', category: 'children', sub: 'Party Wear', original: 2000, price: 1400, stock: 20, color: '#fbc2eb,#a6c1ee', icon: 'fa-child-dress' }
+      ],
+      services: [
+        { id: 306, name: 'Kids Uniform Stitching', category: 'children', sub: 'School Uniforms',
+          tiers: [
+            { tier: 'basic', name: 'Basic', price: 500, days: 3, features: ['Standard'] },
+            { tier: 'premium', name: 'Premium', price: 800, days: 2, features: ['Reinforced stitching', '1 fitting'], popular: true }
+          ]}
+      ],
+      addons: [
+        { id: 508, name: 'Name Embroidery', price: 100, icon: 'fa-font', desc: 'School name' }
+      ],
+      bundles: [
+        { id: 603, name: 'School Pack', original: 3000, price: 2400, desc: '5 Uniforms', category: 'children' }
+      ],
+      fabrics: [
+        { id: 406, name: 'Cotton', pricePerMeter: 200, stock: 100, color: '#f5f5dc' }
+      ],
+      offers: [
+        { id: 706, name: 'Back to School 15% OFF', type: 'seasonal', value: 15, category: 'children', minOrder: 1000, start: Date.now() - 86400000, end: Date.now() + 86400000 * 30, limit: 100, used: 30, code: null }
+      ]
+    }
+  ];
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function navigate(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById('view-' + view);
+  if (el) el.classList.add('active');
+  const navContainer = Store.currentRole === 'customer' ? 'customerNav' : 'tailorNav';
+  document.querySelectorAll(`#${navContainer} .nav-link`).forEach(l => l.classList.remove('active'));
+  const link = document.querySelector(`#${navContainer} .nav-link[data-view="${view}"]`);
+  if (link) link.classList.add('active');
+  window.scrollTo(0, 0);
+  renderView(view);
+}
+function goHome() { navigate('home'); }
+
+function switchRole(role) {
+  Store.currentRole = role;
+  document.getElementById('roleCustomer').classList.toggle('active', role === 'customer');
+  document.getElementById('roleTailor').classList.toggle('active', role === 'tailor');
+  document.getElementById('customerNav').style.display = role === 'customer' ? 'flex' : 'none';
+  document.getElementById('tailorNav').style.display = role === 'tailor' ? 'flex' : 'none';
+  document.getElementById('cartBtn').style.display = role === 'customer' ? 'inline-flex' : 'none';
+  if (role === 'customer') navigate('home');
+  else {
+    if (!Store.currentUser || Store.currentUser.role !== 'tailor') openAuth('tailor');
+    else { Store.currentTailorId = Store.currentUser.tailorId; navigate('tdash'); }
+  }
+}
+
+function renderView(view) {
+  switch(view) {
+    case 'home': renderHome(); break;
+    case 'browse': renderBrowse(); break;
+    case 'mybookings': renderMyBookings(); break;
+    case 'mybills': renderMyBills(); break;
+    case 'loyalty': renderLoyalty(); break;
+    case 'tdash': renderTailorDash(); break;
+    case 'tbookings': renderTailorBookings('all'); break;
+    case 'tcatalog': switchCatalogTab('portfolio', document.querySelector('#view-tcatalog .tab')); break;
+    case 'toffers': renderTailorOffers(); break;
+    case 'tbilling': renderTailorBilling(); break;
+    case 'tprofit': renderTailorProfit(); break;
+    case 'tsearch': renderSearchHistory(); break;
+  }
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function toast(msg, type = 'success') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type === 'error' ? 'error' : ''}`;
+  t.innerHTML = `<i class="fas fa-${type === 'error' ? 'times-circle' : 'check-circle'}" style="color:${type === 'error' ? 'var(--danger)' : 'var(--success)'}; font-size:16px;"></i><span style="font-size:13px;">${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.animation = 'toastIn 0.3s ease reverse'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+function getCategoryColor(cat) {
+  const colors = { men: '#3b82f6', women: '#ec4899', children: '#f59e0b', unisex: '#10b981' };
+  return colors[cat] || '#6b7280';
+}
+function getCategoryName(cat) {
+  return { men: 'Men', women: 'Women', children: 'Children', unisex: 'Unisex' }[cat] || '';
+}
+
+/* ============================================================
+   OFFER ENGINE
+   ============================================================ */
+function calculateOfferDiscount(offer, tailorId, cartItems) {
+  const itemsForTailor = cartItems.filter(i => i.tailorId === tailorId);
+  let subtotal = itemsForTailor.reduce((s, i) => s + i.price * i.qty, 0);
+  
+  // Category filter
+  if (offer.category) {
+    const catItems = itemsForTailor.filter(i => i.category === offer.category);
+    subtotal = catItems.reduce((s, i) => s + i.price * i.qty, 0);
+    if (subtotal === 0) return 0;
+  }
+  
+  if (subtotal < (offer.minOrder || 0)) return 0;
+  
+  let discount = 0;
+  if (offer.type === 'flat') discount = offer.value;
+  else if (offer.type === 'percentage') {
+    discount = Math.round(subtotal * offer.value / 100);
+    if (offer.maxDiscount) discount = Math.min(discount, offer.maxDiscount);
+  }
+  else if (offer.type === 'seasonal') {
+    discount = Math.round(subtotal * offer.value / 100);
+  }
+  else if (offer.type === 'coupon') discount = offer.value;
+  else if (offer.type === 'first_order') {
+    const myBookings = Store.bookings.filter(b => b.customerId === Store.currentUser?.id);
+    if (myBookings.length > 0) return 0;
+    discount = offer.value;
+  }
+  
+  return Math.min(discount, subtotal);
+}
+
+function getBestOffer(tailorId, cartItems) {
+  const tailor = Store.getTailor(tailorId);
+  if (!tailor || !tailor.offers) return null;
+  const now = Date.now();
+  const activeOffers = tailor.offers.filter(o => 
+    o.start <= now && o.end >= now && o.used < o.limit
+  );
+  let best = null, bestDiscount = 0;
+  activeOffers.forEach(o => {
+    const d = calculateOfferDiscount(o, tailorId, cartItems);
+    if (d > bestDiscount) { bestDiscount = d; best = { ...o, discount: d }; }
+  });
+  return best;
+}
+
+function getOfferIcon(type) {
+  const icons = {
+    flat: 'fa-tag', percentage: 'fa-percent', bogo: 'fa-gift', first_order: 'fa-user-plus',
+    seasonal: 'fa-calendar', coupon: 'fa-ticket', flash: 'fa-bolt', loyalty: 'fa-star',
+    referral: 'fa-user-friends', bundle: 'fa-box'
+  };
+  return icons[type] || 'fa-tag';
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+function openAuth(role = 'customer') {
+  if (Store.currentUser) {
+    Store.currentUser = null; Store.currentTailorId = null; Store.save();
+    updateAuthUI(); toast('Logged out'); return;
+  }
+  document.getElementById('authBody').innerHTML = `
+    <h2 style="margin-bottom:14px; text-align:center;">Welcome to TailorBook</h2>
+    <div class="form-group"><label>I want to join as</label>
+      <select class="form-control" id="authRole">
+        <option value="customer" ${role === 'customer' ? 'selected' : ''}>Customer</option>
+        <option value="tailor" ${role === 'tailor' ? 'selected' : ''}>Tailor</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Your Name</label><input type="text" class="form-control" id="authName" placeholder="Full name"></div>
+    <div class="form-group"><label>Email</label><input type="email" class="form-control" id="authEmail" placeholder="you@example.com"></div>
+    <div class="form-group"><label>Phone</label><input type="tel" class="form-control" id="authPhone" placeholder="10-digit number"></div>
+    <button class="btn btn-primary" style="width:100%; padding:11px;" onclick="doAuth()">Continue</button>
+  `;
+  openModal('authModal');
+}
+
+function doAuth() {
+  const role = document.getElementById('authRole').value;
+  const name = document.getElementById('authName').value;
+  const email = document.getElementById('authEmail').value;
+  const phone = document.getElementById('authPhone').value;
+  if (!name || !email) { toast('Please fill details', 'error'); return; }
+  Store.currentUser = { id: Date.now(), name, email, phone, role };
+  if (role === 'tailor') { Store.save(); closeModal('authModal'); updateAuthUI(); startTailorOnboarding(); }
+  else { Store.save(); closeModal('authModal'); updateAuthUI(); toast(`Welcome, ${name}!`); }
+}
+
+function updateAuthUI() {
+  const btn = document.getElementById('authBtn');
+  btn.innerHTML = Store.currentUser ? `<i class="fas fa-user"></i> ${Store.currentUser.name}` : 'Login';
+}
+
+/* TAILOR ONBOARDING */
+let onboardStep = 1, onboardData = {};
+function startTailorOnboarding() { onboardStep = 1; onboardData = {}; renderOnboardStep(); openModal('onboardModal'); }
+
+function renderOnboardStep() {
+  const body = document.getElementById('onboardBody');
+  const steps = ['Shop Info', 'Location', 'Services', 'Offers', 'Finish'];
+  let stepsHtml = `<div class="wizard-steps">`;
+  steps.forEach((s, i) => {
+    const num = i + 1;
+    const cls = num < onboardStep ? 'done' : num === onboardStep ? 'active' : '';
+    stepsHtml += `<div class="wizard-step ${cls}"><div class="circle">${num < onboardStep ? '✓' : num}</div><div class="label">${s}</div></div>`;
+  });
+  stepsHtml += `</div>`;
+  
+  let content = '';
+  if (onboardStep === 1) {
+    content = `
+      <h3 style="margin-bottom:14px;">Tell us about your shop</h3>
+      <div class="form-group"><label>Shop Name *</label><input type="text" class="form-control" id="ob_shopName" value="${onboardData.shopName || ''}"></div>
+      <div class="form-group"><label>Owner Name *</label><input type="text" class="form-control" id="ob_owner" value="${onboardData.owner || Store.currentUser.name}"></div>
+      <div class="form-group"><label>Description</label><textarea class="form-control" id="ob_desc" rows="2">${onboardData.description || ''}</textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Phone *</label><input type="tel" class="form-control" id="ob_phone" value="${onboardData.phone || Store.currentUser.phone || ''}"></div>
+        <div class="form-group"><label>GSTIN</label><input type="text" class="form-control" id="ob_gstin" value="${onboardData.gstin || ''}"></div>
+      </div>
+    `;
+  } else if (onboardStep === 2) {
+    content = `
+      <h3 style="margin-bottom:14px;">Your shop location</h3>
+      <div class="form-row">
+        <div class="form-group"><label>City *</label>
+          <select class="form-control" id="ob_city">
+            <option value="Mumbai" ${onboardData.city === 'Mumbai' ? 'selected' : ''}>Mumbai</option>
+            <option value="Delhi" ${onboardData.city === 'Delhi' ? 'selected' : ''}>Delhi</option>
+            <option value="Bangalore" ${onboardData.city === 'Bangalore' ? 'selected' : ''}>Bangalore</option>
+            <option value="Chennai" ${onboardData.city === 'Chennai' ? 'selected' : ''}>Chennai</option>
+          </select>
+        </div>
+        <div class="form-group"><label>State</label><input type="text" class="form-control" id="ob_state" value="${onboardData.state || ''}"></div>
+      </div>
+      <div class="form-group"><label>Full Address *</label><textarea class="form-control" id="ob_address" rows="2">${onboardData.address || ''}</textarea></div>
+    `;
+  } else if (onboardStep === 3) {
+    content = `
+      <h3 style="margin-bottom:14px;">Add your first service with tiers</h3>
+      <p style="color:var(--text-light); font-size:12px; margin-bottom:10px;">Services can have Basic/Premium/Luxury tiers at different prices.</p>
+      <div class="form-group"><label>Service Name *</label><input type="text" class="form-control" id="ob_serviceName" placeholder="e.g., Custom Shirt Stitching"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Category</label>
+          <select class="form-control" id="ob_serviceCat">
+            <option value="men">Men</option><option value="women">Women</option>
+            <option value="children">Children</option><option value="unisex">Unisex</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Delivery Days</label><input type="number" class="form-control" id="ob_serviceDays" value="5"></div>
+      </div>
+      <h4 style="margin:12px 0 8px; font-size:13px;">Pricing Tiers</h4>
+      <div class="form-row">
+        <div class="form-group"><label>Basic Price (₹)</label><input type="number" class="form-control" id="ob_basic" value="800"></div>
+        <div class="form-group"><label>Premium Price (₹)</label><input type="number" class="form-control" id="ob_premium" value="1200"></div>
+      </div>
+      <div class="form-group"><label>Luxury Price (₹)</label><input type="number" class="form-control" id="ob_luxury" value="2500"></div>
+    `;
+  } else if (onboardStep === 4) {
+    content = `
+      <h3 style="margin-bottom:14px;">Create your first offer</h3>
+      <p style="color:var(--text-light); font-size:12px; margin-bottom:10px;">Attract customers with a launch offer!</p>
+      <div class="form-group"><label>Offer Type</label>
+        <select class="form-control" id="ob_offerType">
+          <option value="percentage">% Discount</option>
+          <option value="flat">Flat ₹ Off</option>
+          <option value="coupon">Coupon Code</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Discount Value</label><input type="number" class="form-control" id="ob_offerValue" value="20"></div>
+        <div class="form-group"><label>Min Order (₹)</label><input type="number" class="form-control" id="ob_offerMin" value="1000"></div>
+      </div>
+      <div class="form-group"><label>Category (optional)</label>
+        <select class="form-control" id="ob_offerCat">
+          <option value="">All Categories</option>
+          <option value="men">Men</option><option value="women">Women</option>
+          <option value="children">Children</option>
+        </select>
+      </div>
+    `;
+  } else if (onboardStep === 5) {
+    content = `
+      <div style="text-align:center; padding:20px;">
+        <i class="fas fa-check-circle" style="font-size:56px; color:var(--success); margin-bottom:14px;"></i>
+        <h2 style="margin-bottom:6px;">You're all set!</h2>
+        <p style="color:var(--text-light); margin-bottom:16px;">Your tailor shop is now live on TailorBook</p>
+        <div style="background:#f8f9fa; padding:14px; border-radius:8px; text-align:left; margin-bottom:16px; font-size:13px;">
+          <p><strong>Shop:</strong> ${onboardData.shopName}</p>
+          <p><strong>City:</strong> ${onboardData.city}</p>
+          <p><strong>Service:</strong> ${onboardData.serviceName} (3 tiers)</p>
+          <p><strong>Offer:</strong> ${onboardData.offerValue}${onboardData.offerType === 'percentage' ? '%' : '₹'} off</p>
+        </div>
+      </div>
+    `;
+  }
+  
+  let nav = `<div style="display:flex; gap:8px; margin-top:16px;">`;
+  if (onboardStep > 1) nav += `<button class="btn btn-secondary" onclick="onboardStep--; renderOnboardStep();">Back</button>`;
+  if (onboardStep < 5) nav += `<button class="btn btn-primary" style="margin-left:auto;" onclick="nextOnboardStep()">Next <i class="fas fa-arrow-right"></i></button>`;
+  else nav += `<button class="btn btn-success" style="margin-left:auto;" onclick="finishOnboarding()"><i class="fas fa-check"></i> Launch My Shop</button>`;
+  nav += `</div>`;
+  
+  body.innerHTML = stepsHtml + content + nav;
+}
+
+function nextOnboardStep() {
+  if (onboardStep === 1) {
+    onboardData.shopName = document.getElementById('ob_shopName').value;
+    onboardData.owner = document.getElementById('ob_owner').value;
+    onboardData.description = document.getElementById('ob_desc').value;
+    onboardData.phone = document.getElementById('ob_phone').value;
+    onboardData.gstin = document.getElementById('ob_gstin').value;
+    if (!onboardData.shopName || !onboardData.owner) { toast('Fill required fields', 'error'); return; }
+  } else if (onboardStep === 2) {
+    onboardData.city = document.getElementById('ob_city').value;
+    onboardData.state = document.getElementById('ob_state').value;
+    onboardData.address = document.getElementById('ob_address').value;
+    if (!onboardData.address) { toast('Address required', 'error'); return; }
+  } else if (onboardStep === 3) {
+    onboardData.serviceName = document.getElementById('ob_serviceName').value;
+    onboardData.serviceCat = document.getElementById('ob_serviceCat').value;
+    onboardData.serviceDays = +document.getElementById('ob_serviceDays').value;
+    onboardData.basic = +document.getElementById('ob_basic').value;
+    onboardData.premium = +document.getElementById('ob_premium').value;
+    onboardData.luxury = +document.getElementById('ob_luxury').value;
+    if (!onboardData.serviceName) { toast('Service name required', 'error'); return; }
+  } else if (onboardStep === 4) {
+    onboardData.offerType = document.getElementById('ob_offerType').value;
+    onboardData.offerValue = +document.getElementById('ob_offerValue').value;
+    onboardData.offerMin = +document.getElementById('ob_offerMin').value;
+    onboardData.offerCat = document.getElementById('ob_offerCat').value;
+  }
+  onboardStep++;
+  renderOnboardStep();
+}
+
+function finishOnboarding() {
+  const colors = ['#667eea,#764ba2', '#f093fb,#f5576c', '#30cfd0,#330867', '#fa709a,#fee140'];
+  const newTailor = {
+    id: Date.now(), shopName: onboardData.shopName, owner: onboardData.owner,
+    email: Store.currentUser.email, phone: onboardData.phone,
+    city: onboardData.city, state: onboardData.state, address: onboardData.address,
+    rating: 0, reviews: 0, verified: false, gstin: onboardData.gstin || '',
+    description: onboardData.description || '', cover: colors[Math.floor(Math.random() * colors.length)],
+    categorySplit: { [onboardData.serviceCat]: 100 },
+    portfolio: [], products: [],
+    services: [{
+      id: Date.now() + 1, name: onboardData.serviceName, category: onboardData.serviceCat,
+      tiers: [
+        { tier: 'basic', name: 'Basic', price: onboardData.basic, days: onboardData.serviceDays, features: ['Standard'] },
+        { tier: 'premium', name: 'Premium', price: onboardData.premium, days: Math.max(1, onboardData.serviceDays - 2), features: ['Better finish', '1 fitting'], popular: true },
+        { tier: 'luxury', name: 'Luxury', price: onboardData.luxury, days: Math.max(1, onboardData.serviceDays - 3), features: ['Master tailor', 'Home measurement'] }
+      ]
+    }],
+    addons: [], bundles: [], fabrics: [],
+    offers: [{
+      id: Date.now() + 2,
+      name: onboardData.offerType === 'coupon' ? 'LAUNCH100' : `${onboardData.offerValue}${onboardData.offerType === 'percentage' ? '% OFF' : '₹ OFF'} Launch`,
+      type: onboardData.offerType, value: onboardData.offerValue,
+      minOrder: onboardData.offerMin, category: onboardData.offerCat || null,
+      start: Date.now(), end: Date.now() + 86400000 * 30,
+      limit: 100, used: 0, code: onboardData.offerType === 'coupon' ? 'LAUNCH100' : null
+    }]
+  };
+  Store.tailors.push(newTailor);
+  Store.currentUser.tailorId = newTailor.id;
+  Store.currentTailorId = newTailor.id;
+  Store.save();
+  closeModal('onboardModal');
+  toast('🎉 Your shop is live!');
+  navigate('tdash');
+}
+
+/* ============================================================
+   CUSTOMER: HOME
+   ============================================================ */
+function renderHome() {
+  // Category grid
+  document.getElementById('categoryGrid').innerHTML = Store.categories.map(c => {
+    const count = Store.tailors.reduce((s, t) => s + (t.categorySplit?.[c.id] || 0), 0);
+    return `
+      <div class="category-card ${c.gradient}" onclick="selectCategory('${c.id}')">
+        <span class="count">${Store.tailors.length} tailors</span>
+        <i class="fas ${c.icon}"></i>
+        <h3>${c.name}</h3>
+        <p>${c.sub.length} sub-categories</p>
+      </div>
+    `;
+  }).join('');
+  
+  renderSubCategoryChips('subCategoryChips');
+  renderHomeTailors();
+  renderFeaturedOffers();
+}
+
+function renderSubCategoryChips(containerId) {
+  const container = document.getElementById(containerId);
+  if (!Store.activeCategory) {
+    container.innerHTML = `<span class="chip active">All Categories</span>` +
+      Store.categories.map(c => `<span class="chip" onclick="selectCategory('${c.id}')">${c.name}</span>`).join('');
+    return;
+  }
+  const cat = Store.categories.find(c => c.id === Store.activeCategory);
+  container.innerHTML = `<span class="chip" onclick="clearCategory()">← All</span>
+    <span class="chip ${!Store.activeSubCategory ? 'active' : ''}" onclick="selectSubCategory(null)">${cat.name} (All)</span>` +
+    cat.sub.map(s => `<span class="chip ${Store.activeSubCategory === s ? 'active' : ''}" onclick="selectSubCategory('${s}')">${s}</span>`).join('');
+}
+
+function selectCategory(catId) {
+  Store.activeCategory = catId;
+  Store.activeSubCategory = null;
+  renderHome();
+  document.getElementById('homeTitle').textContent = `${getCategoryName(catId)}'s Tailors`;
+}
+function selectSubCategory(sub) {
+  Store.activeSubCategory = sub;
+  renderHome();
+}
+function clearCategory() {
+  Store.activeCategory = null;
+  Store.activeSubCategory = null;
+  document.getElementById('homeTitle').textContent = 'Top Tailors';
+  renderHome();
+}
+
+function renderHomeTailors() {
+  let tailors = Store.tailors;
+  if (Store.activeCategory) {
+    tailors = tailors.filter(t => (t.categorySplit?.[Store.activeCategory] || 0) > 0);
+  }
+  document.getElementById('homeTailors').innerHTML = tailors.map(renderTailorCard).join('');
+}
+
+function renderFeaturedOffers() {
+  const allOffers = [];
+  Store.tailors.forEach(t => {
+    (t.offers || []).forEach(o => {
+      if (o.start <= Date.now() && o.end >= Date.now() && o.used < o.limit) {
+        allOffers.push({ ...o, tailorId: t.id, tailorName: t.shopName });
+      }
+    });
+  });
+  document.getElementById('featuredOffers').innerHTML = allOffers.slice(0, 6).map(o => `
+    <div class="offer-card" onclick="openTailorMenu(${o.tailorId})">
+      <div class="offer-icon"><i class="fas ${getOfferIcon(o.type)}"></i></div>
+      <div class="offer-content">
+        <div class="offer-title">${o.name}</div>
+        <div class="offer-desc">${o.tailorName} • ${o.type === 'percentage' || o.type === 'seasonal' ? o.value + '% off' : '₹' + o.value + ' off'}</div>
+        <div class="offer-tc">Min order ₹${o.minOrder || 0}</div>
+      </div>
+      <button class="btn btn-primary btn-sm">View</button>
+    </div>
+  `).join('') || `<div class="empty-state"><i class="fas fa-tag"></i><h3>No offers right now</h3></div>`;
+}
+
+/* ============================================================
+   CUSTOMER: BROWSE
+   ============================================================ */
+function renderBrowse() {
+  renderSubCategoryChips('browseChips');
+  const city = document.getElementById('browseCity').value;
+  const search = (document.getElementById('browseSearch').value || '').toLowerCase();
+  let list = Store.tailors;
+  if (Store.activeCategory) list = list.filter(t => (t.categorySplit?.[Store.activeCategory] || 0) > 0);
+  if (city) list = list.filter(t => t.city === city);
+  if (search) {
+    list = list.filter(t =>
+      t.shopName.toLowerCase().includes(search) ||
+      (t.services || []).some(s => s.name.toLowerCase().includes(search)) ||
+      (t.products || []).some(p => p.name.toLowerCase().includes(search))
+    );
+    if (search.length > 2) {
+      Store.searchHistory.push({ query: search, city, category: Store.activeCategory, timestamp: Date.now(), userId: Store.currentUser?.id });
+      Store.save();
+    }
+  }
+  document.getElementById('browseGrid').innerHTML = list.length
+    ? list.map(renderTailorCard).join('')
+    : `<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-search"></i><h3>No tailors found</h3></div>`;
+}
+
+function renderTailorCard(t) {
+  const activeOffers = (t.offers || []).filter(o => o.start <= Date.now() && o.end >= Date.now() && o.used < o.limit);
+  return `
+    <div class="tailor-card" onclick="openTailorMenu(${t.id})">
+      <div class="tailor-cover" style="background:linear-gradient(135deg, ${t.cover});">
+        <i class="fas fa-cut"></i>
+        <div class="tailor-badges">
+          ${t.verified ? '<span class="badge badge-verified"><i class="fas fa-check"></i> Verified</span>' : ''}
+          <span class="badge badge-city">${t.city}</span>
+        </div>
+        ${activeOffers.length > 0 ? `<div class="offer-ribbon"><i class="fas fa-tag"></i> ${activeOffers.length} offer${activeOffers.length > 1 ? 's' : ''}</div>` : ''}
+      </div>
+      <div class="tailor-info">
+        <h3>${t.shopName}</h3>
+        <div class="rating-row">
+          <span class="rating-badge">${t.rating || 'New'} <i class="fas fa-star" style="font-size:9px;"></i></span>
+          <span style="font-size:11px; color:var(--text-light);">${t.reviews} reviews</span>
+        </div>
+        <div class="tailor-meta"><i class="fas fa-map-marker-alt"></i> ${t.address || t.city}</div>
+        <div class="tailor-tags">
+          <span class="tag">${t.services?.length || 0} services</span>
+          <span class="tag">${t.products?.length || 0} products</span>
+        </div>
+        <div class="category-split">
+          ${Object.entries(t.categorySplit || {}).map(([k, v]) => v > 0 ? `<span><span class="cat-dot" style="background:${getCategoryColor(k)}"></span> ${v}% ${getCategoryName(k)}</span>` : '').join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function doSearch() {
+  const q = document.getElementById('heroSearch').value;
+  const city = document.getElementById('citySelect').value;
+  if (q) {
+    Store.searchHistory.push({ query: q, city, category: Store.activeCategory, timestamp: Date.now(), userId: Store.currentUser?.id });
+    Store.save();
+  }
+  document.getElementById('browseCity').value = city;
+  document.getElementById('browseSearch').value = q;
+  navigate('browse');
+  renderBrowse();
+}
+
+/* ============================================================
+   CUSTOMER: TAILOR MENU (Zomato-style)
+   ============================================================ */
+function openTailorMenu(id) {
+  Store.currentViewTailor = id;
+  const t = Store.getTailor(id);
+  if (!t) return;
+  
+  document.getElementById('tailorMenuBody').innerHTML = `
+    <div style="display:grid; grid-template-columns:160px 1fr; gap:16px; margin-bottom:16px;">
+      <div style="height:160px; background:linear-gradient(135deg, ${t.cover}); border-radius:12px; display:flex; align-items:center; justify-content:center; color:white; font-size:54px;">
+        <i class="fas fa-cut"></i>
+      </div>
+      <div>
+        <h2 style="margin-bottom:4px;">${t.shopName} ${t.verified ? '<i class="fas fa-check-circle" style="color:var(--success);"></i>' : ''}</h2>
+        <div class="rating-row">
+          <span class="rating-badge">${t.rating || 'New'} <i class="fas fa-star" style="font-size:9px;"></i></span>
+          <span style="font-size:11px; color:var(--text-light);">${t.reviews} reviews</span>
+        </div>
+        <p style="font-size:12px; margin:4px 0;"><i class="fas fa-map-marker-alt"></i> ${t.address}, ${t.city}</p>
+        <p style="font-size:12px; margin:4px 0;"><i class="fas fa-phone"></i> ${t.phone}</p>
+        <p style="color:var(--text-light); margin-top:6px; font-size:12px;">${t.description}</p>
+      </div>
+    </div>
+    
+    <div class="tabs">
+      <button class="tab active" onclick="switchModalMenuTab('offers', ${id}, this)">🏷️ Offers</button>
+      <button class="tab" onclick="switchModalMenuTab('services', ${id}, this)">✂️ Services</button>
+      <button class="tab" onclick="switchModalMenuTab('products', ${id}, this)">👗 Products</button>
+      <button class="tab" onclick="switchModalMenuTab('portfolio', ${id}, this)">📸 Portfolio</button>
+      <button class="tab" onclick="switchModalMenuTab('bundles', ${id}, this)">🎁 Bundles</button>
+    </div>
+    <div id="modalMenuContent"></div>
+  `;
+  openModal('tailorMenuModal');
+  switchModalMenuTab('offers', id, document.querySelector('#tailorMenuBody .tab'));
+}
+
+function switchModalMenuTab(tab, tailorId, el) {
+  document.querySelectorAll('#tailorMenuBody .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const t = Store.getTailor(tailorId);
+  const content = document.getElementById('modalMenuContent');
+  
+  if (tab === 'offers') {
+    const activeOffers = (t.offers || []).filter(o => o.start <= Date.now() && o.end >= Date.now() && o.used < o.limit);
+    content.innerHTML = activeOffers.length ? activeOffers.map(o => `
+      <div class="offer-card">
+        <div class="offer-icon"><i class="fas ${getOfferIcon(o.type)}"></i></div>
+        <div class="offer-content">
+          <div class="offer-title">${o.name}</div>
+          <div class="offer-desc">${o.type === 'percentage' || o.type === 'seasonal' ? o.value + '% off' : '₹' + o.value + ' off'} ${o.category ? 'on ' + getCategoryName(o.category) : ''}</div>
+          <div class="offer-tc">Min order ₹${o.minOrder || 0} • ${o.code ? 'Code: ' + o.code : 'Auto-applied'}</div>
+        </div>
+      </div>
+    `).join('') : `<div class="empty-state"><i class="fas fa-tag"></i><h3>No active offers</h3></div>`;
+  } else if (tab === 'services') {
+    content.innerHTML = (t.services || []).map(s => `
+      <div style="background:white; border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <div>
+            <h4 style="font-size:14px;">${s.name}</h4>
+            <div style="font-size:11px; color:var(--text-light); margin-top:2px;">
+              <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${getCategoryColor(s.category)}; margin-right:4px;"></span>
+              ${getCategoryName(s.category)}${s.sub ? ' • ' + s.sub : ''}
+            </div>
+          </div>
+        </div>
+        <div class="tier-grid">
+          ${s.tiers.map(tier => `
+            <div class="tier-card ${tier.popular ? 'popular' : ''}" onclick="openServiceConfig(${tailorId}, ${s.id}, '${tier.tier}')">
+              <div class="tier-name">${tier.name}</div>
+              <div class="tier-price">₹${tier.price}</div>
+              <div class="tier-days"><i class="fas fa-clock"></i> ${tier.days} days</div>
+              <ul class="tier-features">
+                ${tier.features.map(f => `<li><i class="fas fa-check"></i> ${f}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('') || `<div class="empty-state"><i class="fas fa-cut"></i><h3>No services yet</h3></div>`;
+  } else if (tab === 'products') {
+    content.innerHTML = (t.products || []).length ? `<div class="items-grid">${t.products.map(p => `
+      <div class="item-card">
+        <div class="item-img" style="background:linear-gradient(135deg, ${p.color});">
+          <i class="fas ${p.icon || 'fa-tshirt'}"></i>
+          <div class="item-cat-badge" style="background:${getCategoryColor(p.category)};">${getCategoryName(p.category)}</div>
+        </div>
+        <div class="item-info">
+          <h4>${p.name}</h4>
+          <p style="font-size:10px; color:var(--text-light);">Stock: ${p.stock}${p.sub ? ' • ' + p.sub : ''}</p>
+          <div class="item-price">
+            <span class="current">₹${p.price.toLocaleString()}</span>
+            ${p.original > p.price ? `<span class="original">₹${p.original.toLocaleString()}</span><span class="off">${Math.round((1 - p.price/p.original) * 100)}% OFF</span>` : ''}
+          </div>
+          <button class="add-btn" onclick="addToCart(${tailorId}, 'product', ${p.id})" ${p.stock === 0 ? 'disabled style="opacity:0.5;"' : ''}>
+            <i class="fas fa-plus"></i> ${p.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+          </button>
+        </div>
+      </div>
+    `).join('')}</div>` : `<div class="empty-state"><i class="fas fa-box-open"></i><h3>No products yet</h3></div>`;
+  } else if (tab === 'portfolio') {
+    content.innerHTML = (t.portfolio || []).length ? `<div class="items-grid">${t.portfolio.map(p => `
+      <div class="item-card">
+        <div class="item-img" style="background:linear-gradient(135deg, ${p.color});">
+          <i class="fas fa-image"></i>
+          <div class="item-cat-badge" style="background:${getCategoryColor(p.category)};">${getCategoryName(p.category)}</div>
+        </div>
+        <div class="item-info">
+          <h4>${p.title}</h4>
+          <p style="font-size:10px; color:var(--text-light);">${p.sub || ''}</p>
+          <div class="item-price"><span class="current">₹${p.price.toLocaleString()}</span><span style="font-size:10px; color:var(--text-light);">onwards</span></div>
+          <button class="add-btn" onclick="addToCart(${tailorId}, 'portfolio', ${p.id})"><i class="fas fa-plus"></i> Book Similar</button>
+        </div>
+      </div>
+    `).join('')}</div>` : `<div class="empty-state"><i class="fas fa-images"></i><h3>No portfolio yet</h3></div>`;
+  } else if (tab === 'bundles') {
+    content.innerHTML = (t.bundles || []).length ? (t.bundles.map(b => `
+      <div style="background:linear-gradient(135deg, #fff5f5, #ffe5e7); border:1px solid #ffd0d5; border-radius:10px; padding:14px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:start; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h4 style="font-size:14px; color:var(--primary);">🎁 ${b.name}</h4>
+            <p style="font-size:12px; color:var(--text-light); margin:4px 0;">${b.desc}</p>
+            <div style="font-size:11px;"><span class="cat-dot" style="background:${getCategoryColor(b.category)}"></span> ${getCategoryName(b.category)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="text-decoration:line-through; font-size:12px; color:var(--text-light);">₹${b.original.toLocaleString()}</div>
+            <div style="font-size:20px; font-weight:700; color:var(--primary);">₹${b.price.toLocaleString()}</div>
+            <div style="font-size:11px; color:var(--success); font-weight:600;">Save ₹${(b.original - b.price).toLocaleString()}</div>
+          </div>
+        </div>
+      </div>
+    `).join('')) : `<div class="empty-state"><i class="fas fa-box"></i><h3>No bundles yet</h3></div>`;
+  }
+}
+
+/* SERVICE CONFIG: Tier + Add-ons */
+function openServiceConfig(tailorId, serviceId, tierLevel) {
+  const t = Store.getTailor(tailorId);
+  const s = t.services.find(x => x.id === serviceId);
+  const tier = s.tiers.find(x => x.tier === tierLevel);
+  
+  document.getElementById('addItemBody').innerHTML = `
+    <h3 style="margin-bottom:10px;">${s.name} — ${tier.name}</h3>
+    <div style="background:#f8f9fa; padding:12px; border-radius:8px; margin-bottom:14px;">
+      <div style="font-size:20px; font-weight:700; color:var(--primary);">₹${tier.price}</div>
+      <div style="font-size:11px; color:var(--text-light);"><i class="fas fa-clock"></i> ${tier.days} days delivery</div>
+      <ul style="margin-top:8px; font-size:12px; list-style:none;">
+        ${tier.features.map(f => `<li><i class="fas fa-check" style="color:var(--success);"></i> ${f}</li>`).join('')}
+      </ul>
+    </div>
+    
+    <h4 style="margin-bottom:8px; font-size:13px;">⚡ Add-ons (optional)</h4>
+    <div class="addon-list" id="addonList">
+      ${(t.addons || []).map(a => `
+        <div class="addon-item" data-addon-id="${a.id}" onclick="toggleAddon(this)">
+          <div class="addon-check"><i class="fas fa-check" style="font-size:10px;"></i></div>
+          <div style="font-size:16px;"><i class="fas ${a.icon}"></i></div>
+          <div class="addon-info">
+            <div class="addon-name">${a.name}</div>
+            <div class="addon-price">+₹${a.price}</div>
+          </div>
+        </div>
+      `).join('') || '<p style="font-size:12px; color:var(--text-light);">No add-ons available</p>'}
+    </div>
+    
+    <div style="background:#f8f9fa; padding:12px; border-radius:8px; margin-top:14px;">
+      <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+        <span>Service (${tier.name})</span><span>₹${tier.price}</span>
+      </div>
+      <div id="addonSummary"></div>
+      <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:700; border-top:1px solid var(--border); padding-top:6px; margin-top:6px;">
+        <span>Total</span><span id="configTotal">₹${tier.price}</span>
+      </div>
+    </div>
+    
+    <div class="form-group" style="margin-top:12px;">
+      <label>Quantity</label>
+      <input type="number" class="form-control" id="configQty" value="1" min="1" onchange="updateConfigTotal(${tier.price})">
+    </div>
+    
+    <button class="btn btn-primary" style="width:100%; padding:11px;" onclick="confirmServiceAdd(${tailorId}, ${serviceId}, '${tierLevel}', ${tier.price})">
+      <i class="fas fa-cart-plus"></i> Add to Cart
+    </button>
+  `;
+  openModal('addItemModal');
+  window._configAddons = [];
+  window._configBasePrice = tier.price;
+  updateConfigTotal(tier.price);
+}
+
+function toggleAddon(el) {
+  el.classList.toggle('selected');
+  const id = +el.dataset.addonId;
+  const idx = window._configAddons.indexOf(id);
+  if (idx > -1) window._configAddons.splice(idx, 1);
+  else window._configAddons.push(id);
+  updateConfigTotal(window._configBasePrice);
+}
+
+function updateConfigTotal(basePrice) {
+  const t = Store.getMyTailor() || Store.getTailor(Store.currentViewTailor);
+  const qty = +document.getElementById('configQty').value || 1;
+  let addonsTotal = 0;
+  let summaryHtml = '';
+  window._configAddons.forEach(id => {
+    // Find addon across all tailors
+    let addon = null;
+    Store.tailors.forEach(tailor => {
+      const found = (tailor.addons || []).find(a => a.id === id);
+      if (found) addon = found;
+    });
+    if (addon) {
+      addonsTotal += addon.price;
+      summaryHtml += `<div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-light);"><span>+ ${addon.name}</span><span>₹${addon.price}</span></div>`;
+    }
+  });
+  document.getElementById('addonSummary').innerHTML = summaryHtml;
+  const total = (basePrice + addonsTotal) * qty;
+  document.getElementById('configTotal').textContent = '₹' + total.toLocaleString();
+}
+
+function confirmServiceAdd(tailorId, serviceId, tierLevel, basePrice) {
+  const t = Store.getTailor(tailorId);
+  const s = t.services.find(x => x.id === serviceId);
+  const tier = s.tiers.find(x => x.tier === tierLevel);
+  const qty = +document.getElementById('configQty').value || 1;
+  
+  let addonsTotal = 0;
+  const addonNames = [];
+  window._configAddons.forEach(id => {
+    Store.tailors.forEach(tailor => {
+      const addon = (tailor.addons || []).find(a => a.id === id);
+      if (addon) { addonsTotal += addon.price; addonNames.push(addon.name); }
+    });
+  });
+  
+  const item = {
+    tailorId, tailorName: t.shopName, type: 'service', itemId: serviceId,
+    name: `${s.name} (${tier.name})`, price: tier.price + addonsTotal,
+    basePrice: tier.price, addons: addonNames, addonsTotal,
+    qty, category: s.category, tier: tierLevel, days: tier.days,
+    color: t.cover
+  };
+  
+  const existing = Store.cart.find(c => c.tailorId === tailorId && c.type === 'service' && c.itemId === serviceId && c.tier === tierLevel);
+  if (existing) existing.qty += qty;
+  else Store.cart.push(item);
+  
+  Store.save();
+  Store.updateCartBadge();
+  closeModal('addItemModal');
+  toast(`${item.name} added to cart`);
+}
+
+/* ============================================================
+   CART (Multi-Tailor + Offers)
+   ============================================================ */
+function addToCart(tailorId, type, itemId) {
+  if (!Store.currentUser) { toast('Please login first', 'error'); openAuth(); return; }
+  const tailor = Store.getTailor(tailorId);
+  let item;
+  if (type === 'product') {
+    const p = tailor.products.find(x => x.id === itemId);
+    item = { tailorId, tailorName: tailor.shopName, type: 'product', itemId, name: p.name, price: p.price, qty: 1, color: p.color, icon: p.icon, category: p.category };
+  } else if (type === 'portfolio') {
+    const p = tailor.portfolio.find(x => x.id === itemId);
+    item = { tailorId, tailorName: tailor.shopName, type: 'portfolio', itemId, name: p.title + ' (Similar)', price: p.price, qty: 1, color: p.color, category: p.category };
+  }
+  const existing = Store.cart.find(c => c.tailorId === tailorId && c.type === type && c.itemId === itemId);
+  if (existing) existing.qty++;
+  else Store.cart.push(item);
+  Store.save();
+  Store.updateCartBadge();
+  toast(`${item.name} added to cart`);
+}
+
+function openCart() {
+  if (!Store.currentUser) { toast('Please login first', 'error'); openAuth(); return; }
+  renderCart();
+  openModal('cartModal');
+}
+
+function renderCart() {
+  const content = document.getElementById('cartContent');
+  if (Store.cart.length === 0) {
+    content.innerHTML = `<div class="empty-state"><i class="fas fa-shopping-cart"></i><h3>Cart is empty</h3><p>Add items from tailors to get started</p><button class="btn btn-primary" onclick="closeModal('cartModal'); navigate('browse');">Browse Tailors</button></div>`;
+    return;
+  }
+  
+  // Group by tailor
+  const grouped = {};
+  Store.cart.forEach(item => {
+    if (!grouped[item.tailorId]) grouped[item.tailorId] = { tailorName: item.tailorName, items: [] };
+    grouped[item.tailorId].items.push(item);
+  });
+  
+  let grandTotal = 0, grandDiscount = 0;
+  let html = '';
+  
+  Object.keys(grouped).forEach(tid => {
+    const group = grouped[tid];
+    const tailorSubtotal = group.items.reduce((s, i) => s + i.price * i.qty, 0);
+    const bestOffer = getBestOffer(+tid, Store.cart);
+    const discount = bestOffer ? bestOffer.discount : 0;
+    const afterDiscount = tailorSubtotal - discount;
+    grandTotal += afterDiscount;
+    grandDiscount += discount;
+    
+    html += `
+      <div class="cart-tailor-group">
+        <div class="cart-tailor-header">
+          <h4><i class="fas fa-cut"></i> ${group.tailorName}</h4>
+          <span>${group.items.length} item(s) • ₹${tailorSubtotal.toLocaleString()}</span>
+        </div>
+        ${group.items.map((item) => {
+          const globalIdx = Store.cart.indexOf(item);
+          return `
+            <div class="cart-item">
+              <div class="cart-item-img" style="background:linear-gradient(135deg, ${item.color || '#667eea,#764ba2'});">
+                <i class="fas ${item.icon || 'fa-cut'}"></i>
+              </div>
+              <div class="cart-item-info">
+                <h5>${item.name}</h5>
+                <p>${item.type === 'service' ? `✂️ ${item.days} days • ${item.tier || ''}` : item.type === 'product' ? '👗 Ready-made' : '📸 Custom work'}</p>
+                ${item.addons?.length ? `<div class="cart-item-meta">+ ${item.addons.join(', ')}</div>` : ''}
+                <div class="cart-item-price">₹${(item.price * item.qty).toLocaleString()}</div>
+                <div class="qty-ctrl">
+                  <button class="qty-btn" onclick="updateCartQty(${globalIdx}, -1)">-</button>
+                  <span>${item.qty}</span>
+                  <button class="qty-btn" onclick="updateCartQty(${globalIdx}, 1)">+</button>
+                  <button class="btn btn-sm" style="margin-left:6px; color:var(--danger); background:none;" onclick="removeCartItem(${globalIdx})"><i class="fas fa-trash"></i></button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+        ${bestOffer ? `
+          <div style="background:#fff5f5; padding:10px 14px; border-top:1px dashed #ffd0d5;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; gap:8px; align-items:center;">
+                <i class="fas ${getOfferIcon(bestOffer.type)}" style="color:var(--primary);"></i>
+                <div>
+                  <div style="font-size:12px; font-weight:600; color:var(--primary);">${bestOffer.name}</div>
+                  <div style="font-size:10px; color:var(--text-light);">Auto-applied best offer</div>
+                </div>
+              </div>
+              <div style="font-weight:700; color:var(--success);">-₹${discount.toLocaleString()}</div>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  });
+  
+  const gst = Math.round(grandTotal * 0.18);
+  const total = grandTotal + gst;
+  const loyaltyEarned = Math.floor(total / 100);
+  
+  html += `
+    <div style="background:white; padding:14px; border-radius:12px; box-shadow:var(--shadow); margin-top:14px;">
+      <div style="display:flex; justify-content:space-between; padding:5px 0; font-size:12px;"><span>Subtotal (${Object.keys(grouped).length} tailors)</span><span>₹${(grandTotal + grandDiscount).toLocaleString()}</span></div>
+      ${grandDiscount > 0 ? `<div style="display:flex; justify-content:space-between; padding:5px 0; font-size:12px; color:var(--success);"><span>Offer Discounts</span><span>-₹${grandDiscount.toLocaleString()}</span></div>` : ''}
+      <div style="display:flex; justify-content:space-between; padding:5px 0; font-size:12px;"><span>GST (18%)</span><span>₹${gst.toLocaleString()}</span></div>
+      <div style="display:flex; justify-content:space-between; padding:5px 0; font-size:11px; color:var(--warning);"><span>🏆 Loyalty Points Earned</span><span>+${loyaltyEarned} pts</span></div>
+      <div style="display:flex; justify-content:space-between; padding:10px 0; font-size:16px; font-weight:700; border-top:2px solid var(--border); margin-top:6px;"><span>Total</span><span>₹${total.toLocaleString()}</span></div>
+      <button class="btn btn-primary" style="width:100%; padding:11px; margin-top:8px;" onclick="closeModal('cartModal'); openCheckout();">
+        Proceed to Checkout <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  `;
+  
+  content.innerHTML = html;
+}
+
+function updateCartQty(idx, delta) {
+  Store.cart[idx].qty += delta;
+  if (Store.cart[idx].qty <= 0) Store.cart.splice(idx, 1);
+  Store.save();
+  Store.updateCartBadge();
+  renderCart();
+}
+function removeCartItem(idx) {
+  Store.cart.splice(idx, 1);
+  Store.save();
+  Store.updateCartBadge();
+  renderCart();
+}
+
+/* ============================================================
+   CHECKOUT
+   ============================================================ */
+function openCheckout() {
+  if (Store.cart.length === 0) { toast('Cart is empty', 'error'); return; }
+  const grouped = {};
+  Store.cart.forEach(item => {
+    if (!grouped[item.tailorId]) grouped[item.tailorId] = { tailorName: item.tailorName, items: [] };
+    grouped[item.tailorId].items.push(item);
+  });
+  
+  let subtotal = 0, totalDiscount = 0;
+  const tailorBreakdown = [];
+  Object.keys(grouped).forEach(tid => {
+    const g = grouped[tid];
+    const tSub = g.items.reduce((s, i) => s + i.price * i.qty, 0);
+    const bestOffer = getBestOffer(+tid, Store.cart);
+    const discount = bestOffer ? bestOffer.discount : 0;
+    subtotal += tSub;
+    totalDiscount += discount;
+    tailorBreakdown.push({ tailorId: +tid, tailorName: g.tailorName, items: g.items, subtotal: tSub, discount, offer: bestOffer, afterDiscount: tSub - discount });
+  });
+  
+  const afterDiscountTotal = subtotal - totalDiscount;
+  const gst = Math.round(afterDiscountTotal * 0.18);
+  const total = afterDiscountTotal + gst;
+  
+  document.getElementById('checkoutBody').innerHTML = `
+    <h2 style="margin-bottom:12px;">Checkout</h2>
+    <p style="color:var(--text-light); font-size:12px; margin-bottom:14px;">
+      Your order will be split into <strong>${Object.keys(grouped).length} booking(s)</strong> — one per tailor.
+    </p>
+    
+    <div class="form-row">
+      <div class="form-group"><label>Booking Type</label>
+        <select class="form-control" id="co_type">
+          <option value="visit">🏪 Shop Visit</option>
+          <option value="delivery">🚚 Home Delivery</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Preferred Date</label>
+        <input type="datetime-local" class="form-control" id="co_datetime">
+      </div>
+    </div>
+    <div class="form-group"><label>Address / Notes</label>
+      <textarea class="form-control" id="co_address" rows="2" placeholder="Delivery address or visit preference..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone</label><input type="tel" class="form-control" id="co_phone" value="${Store.currentUser.phone || ''}"></div>
+      <div class="form-group"><label>Payment Method</label>
+        <select class="form-control" id="co_payment">
+          <option value="UPI">UPI</option><option value="Card">Card</option>
+          <option value="NetBanking">Net Banking</option><option value="COD">COD</option>
+        </select>
+      </div>
+    </div>
+    
+    <div style="background:#f8f9fa; padding:14px; border-radius:8px; margin:14px 0;">
+      <h4 style="margin-bottom:10px; font-size:13px;">Booking Breakdown</h4>
+      ${tailorBreakdown.map(tb => `
+        <div style="padding:8px 0; border-bottom:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><strong>${tb.tailorName}</strong><span>${tb.items.length} items</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-light); padding:2px 0;"><span>Subtotal</span><span>₹${tb.subtotal.toLocaleString()}</span></div>
+          ${tb.discount > 0 ? `<div style="display:flex; justify-content:space-between; font-size:11px; color:var(--success); padding:2px 0;"><span>Offer: ${tb.offer.name}</span><span>-₹${tb.discount.toLocaleString()}</span></div>` : ''}
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; padding:2px 0;"><span>After offer</span><span>₹${tb.afterDiscount.toLocaleString()}</span></div>
+        </div>
+      `).join('')}
+      <div style="display:flex; justify-content:space-between; padding:6px 0; font-size:12px;"><span>GST (18%)</span><span>₹${gst.toLocaleString()}</span></div>
+      <div style="display:flex; justify-content:space-between; padding:8px 0; font-size:15px; font-weight:700; border-top:2px solid var(--border);"><span>Total</span><span>₹${total.toLocaleString()}</span></div>
+    </div>
+    
+    <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="placeBooking()">
+      <i class="fas fa-check"></i> Place Booking & Pay ₹${total.toLocaleString()}
+    </button>
+  `;
+  openModal('checkoutModal');
+}
+
+function placeBooking() {
+  const type = document.getElementById('co_type').value;
+  const datetime = document.getElementById('co_datetime').value;
+  const address = document.getElementById('co_address').value;
+  const phone = document.getElementById('co_phone').value;
+  const payment = document.getElementById('co_payment').value;
+  
+  if (!datetime || !phone) { toast('Fill required fields', 'error'); return; }
+  
+  // Group by tailor
+  const grouped = {};
+  Store.cart.forEach(item => {
+    if (!grouped[item.tailorId]) grouped[item.tailorId] = [];
+    grouped[item.tailorId].push(item);
+  });
+  
+  const orderGroupId = 'OG' + Date.now().toString().slice(-8);
+  let totalAmount = 0, totalLoyalty = 0;
+  
+  Object.keys(grouped).forEach(tid => {
+    const items = grouped[tid];
+    const tailor = Store.getTailor(+tid);
+    const tailorSubtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+    const bestOffer = getBestOffer(+tid, Store.cart);
+    const discount = bestOffer ? bestOffer.discount : 0;
+    const afterDiscount = tailorSubtotal - discount;
+    const cgst = Math.round(afterDiscount * 0.09);
+    const sgst = Math.round(afterDiscount * 0.09);
+    const tailorTotal = afterDiscount + cgst + sgst;
+    totalAmount += tailorTotal;
+    
+    const bookingId = 'BK' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 100);
+    const invoiceId = 'INV-' + new Date().getFullYear() + '-' + (Store.invoices.length + 1).toString().padStart(5, '0');
+    
+    const booking = {
+      id: bookingId, orderGroupId, tailorId: +tid, tailorName: tailor.shopName,
+      customerId: Store.currentUser.id, customerName: Store.currentUser.name, customerPhone: phone,
+      items, type, scheduledAt: datetime, address, payment,
+      subtotal: tailorSubtotal, discount, cgst, sgst, total: tailorTotal,
+      offerId: bestOffer?.id || null, offerName: bestOffer?.name || null,
+      status: 'pending', createdAt: Date.now(), invoiceId
+    };
+    Store.bookings.push(booking);
+    
+    // Update offer usage
+    if (bestOffer) {
+      const offer = tailor.offers.find(o => o.id === bestOffer.id);
+      if (offer) offer.used = (offer.used || 0) + 1;
+    }
+    
+    const invoice = {
+      id: invoiceId, bookingId, tailorId: +tid, tailorName: tailor.shopName,
+      tailorGstin: tailor.gstin, tailorAddress: tailor.address + ', ' + tailor.city,
+      tailorPhone: tailor.phone, customerId: Store.currentUser.id,
+      customerName: Store.currentUser.name, customerPhone: phone, customerAddress: address,
+      items, subtotal: tailorSubtotal, discount, cgst, sgst, total: tailorTotal,
+      offerName: bestOffer?.name || null, status: 'Paid', date: Date.now()
+    };
+    Store.invoices.push(invoice);
+  });
+  
+  // Loyalty points
+  const loyaltyEarned = Math.floor(totalAmount / 100);
+  Store.loyalty.points += loyaltyEarned;
+  Store.loyalty.lifetimeEarned = (Store.loyalty.lifetimeEarned || 0) + loyaltyEarned;
+  Store.loyalty.history.push({ type: 'earn', points: loyaltyEarned, reason: 'Booking', date: Date.now() });
+  // Update tier
+  const p = Store.loyalty.points;
+  Store.loyalty.tier = p >= 15000 ? 'platinum' : p >= 5000 ? 'gold' : p >= 1000 ? 'silver' : 'bronze';
+  
+  Store.cart = [];
+  Store.save();
+  Store.updateCartBadge();
+  closeModal('checkoutModal');
+  toast(`🎉 ${Object.keys(grouped).length} booking(s) placed! +${loyaltyEarned} loyalty points`);
+  navigate('mybookings');
+}
+
+/* ============================================================
+   CUSTOMER: MY BOOKINGS
+   ============================================================ */
+function renderMyBookings() {
+  const list = document.getElementById('myBookingsList');
+  const myBookings = Store.bookings.filter(b => b.customerId === Store.currentUser?.id);
+  if (myBookings.length === 0) {
+    list.innerHTML = `<div class="empty-state"><i class="fas fa-calendar-times"></i><h3>No bookings yet</h3><p>Browse tailors and place your first booking</p><button class="btn btn-primary" onclick="navigate('browse')">Browse Tailors</button></div>`;
+    return;
+  }
+  list.innerHTML = myBookings.map(b => `
+    <div class="booking-card ${b.status}">
+      <div class="booking-header">
+        <div>
+          <div class="booking-id">${b.id}</div>
+          <div style="font-size:12px; color:var(--text-light); margin-top:2px;">
+            <i class="fas fa-cut"></i> ${b.tailorName} • ${b.type === 'visit' ? '🏪 Visit' : '🚚 Delivery'}
+          </div>
+          <div style="font-size:11px; color:var(--text-light); margin-top:2px;">📅 ${new Date(b.scheduledAt).toLocaleString()}</div>
+        </div>
+        <div style="text-align:right;">
+          <span class="status-pill status-${b.status}">${b.status.toUpperCase()}</span>
+          <div style="font-size:15px; font-weight:700; color:var(--primary); margin-top:3px;">₹${b.total.toLocaleString()}</div>
+        </div>
+      </div>
+      <div style="font-size:11px; color:var(--text-light); padding:6px 0; border-top:1px dashed var(--border); margin-top:6px;">
+        <strong>Items:</strong> ${b.items.map(i => i.name).join(', ')}
+      </div>
+      ${b.offerName ? `<div style="font-size:11px; color:var(--success); margin-top:4px;"><i class="fas fa-tag"></i> ${b.offerName} — saved ₹${b.discount}</div>` : ''}
+      ${b.status === 'delayed' && b.delayReason ? `<div style="background:#fff3cd; padding:6px; border-radius:5px; font-size:11px; margin-top:6px;"><i class="fas fa-exclamation-triangle"></i> <strong>Delay:</strong> ${b.delayReason}</div>` : ''}
+      ${b.status === 'rejected' && b.rejectReason ? `<div style="background:#f8d7da; padding:6px; border-radius:5px; font-size:11px; margin-top:6px;"><i class="fas fa-times-circle"></i> <strong>Rejected:</strong> ${b.rejectReason}</div>` : ''}
+      <div style="display:flex; gap:5px; margin-top:8px;">
+        <button class="btn btn-sm btn-outline" onclick="viewInvoice('${b.invoiceId}')"><i class="fas fa-file-invoice"></i> Invoice</button>
+        ${b.status === 'pending' ? `<button class="btn btn-sm btn-danger" onclick="cancelBooking('${b.id}')"><i class="fas fa-times"></i> Cancel</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function cancelBooking(id) {
+  const b = Store.bookings.find(x => x.id === id);
+  if (b) { b.status = 'cancelled'; Store.save(); toast('Booking cancelled'); renderMyBookings(); }
+}
+
+/* ============================================================
+   CUSTOMER: MY BILLS
+   ============================================================ */
+function renderMyBills() {
+  const myInvoices = Store.invoices.filter(i => i.customerId === Store.currentUser?.id);
+  const totalSpent = myInvoices.reduce((s, i) => s + i.total, 0);
+  const totalSaved = myInvoices.reduce((s, i) => s + (i.discount || 0), 0);
+  
+  document.getElementById('billStats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-wallet"></i></div><div class="stat-label">Total Spent</div><div class="stat-value">₹${totalSpent.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-piggy-bank"></i></div><div class="stat-label">Total Saved (Offers)</div><div class="stat-value" style="color:var(--success);">₹${totalSaved.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-receipt"></i></div><div class="stat-label">Invoices</div><div class="stat-value">${myInvoices.length}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-store"></i></div><div class="stat-label">Tailors Used</div><div class="stat-value">${new Set(myInvoices.map(i => i.tailorId)).size}</div></div>
+  `;
+  
+  document.getElementById('billsTable').innerHTML = myInvoices.length === 0
+    ? `<div class="empty-state"><i class="fas fa-file-invoice"></i><h3>No invoices yet</h3></div>`
+    : `<table><thead><tr><th>Invoice #</th><th>Tailor</th><th>Date</th><th>Amount</th><th>Saved</th><th>Action</th></tr></thead>
+       <tbody>${myInvoices.map(i => `<tr>
+         <td><strong>${i.id}</strong></td>
+         <td>${i.tailorName}</td>
+         <td>${new Date(i.date).toLocaleDateString()}</td>
+         <td><strong>₹${i.total.toLocaleString()}</strong></td>
+         <td style="color:var(--success);">${i.discount ? '₹' + i.discount.toLocaleString() : '-'}</td>
+         <td><button class="btn btn-sm btn-primary" onclick="viewInvoice('${i.id}')"><i class="fas fa-eye"></i> View</button></td>
+       </tr>`).join('')}</tbody></table>`;
+}
+
+/* ============================================================
+   CUSTOMER: LOYALTY
+   ============================================================ */
+function renderLoyalty() {
+  const L = Store.loyalty;
+  const tierInfo = {
+    bronze: { next: 'Silver', nextAt: 1000, color: '#a0522d', icon: '🥉' },
+    silver: { next: 'Gold', nextAt: 5000, color: '#808080', icon: '🥈' },
+    gold: { next: 'Platinum', nextAt: 15000, color: '#ffd700', icon: '🥇' },
+    platinum: { next: 'Max', nextAt: 15000, color: '#9370db', icon: '💎' }
+  };
+  const info = tierInfo[L.tier];
+  const prevThreshold = { bronze: 0, silver: 1000, gold: 5000, platinum: 15000 }[L.tier];
+  const progress = Math.min(100, ((L.points - prevThreshold) / (info.nextAt - prevThreshold)) * 100);
+  
+  document.getElementById('loyaltyContent').innerHTML = `
+    <div class="loyalty-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:14px; opacity:0.9;">Your Tier</div>
+          <div class="loyalty-tier">${info.icon} ${L.tier.toUpperCase()}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:14px; opacity:0.9;">Points Balance</div>
+          <div style="font-size:28px; font-weight:700;">${L.points}</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+          <span>Progress to ${info.next}</span>
+          <span>${L.points} / ${info.nextAt}</span>
+        </div>
+        <div class="loyalty-progress"><div class="loyalty-progress-bar" style="width:${progress}%;"></div></div>
+      </div>
+    </div>
+    
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon" style="background:#d4edda; color:var(--success);"><i class="fas fa-arrow-up"></i></div><div class="stat-label">Lifetime Earned</div><div class="stat-value">${L.lifetimeEarned || 0}</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#fff3cd; color:var(--warning);"><i class="fas fa-arrow-down"></i></div><div class="stat-label">Lifetime Redeemed</div><div class="stat-value">${L.lifetimeRedeemed || 0}</div></div>
+      <div class="stat-card"><div class="stat-icon"><i class="fas fa-gift"></i></div><div class="stat-label">Value (₹1 = 2 pts)</div><div class="stat-value">₹${Math.floor(L.points / 2)}</div></div>
+    </div>
+    
+    <h3 style="margin:16px 0 10px;">Recent Activity</h3>
+    <div style="background:white; border-radius:var(--radius); box-shadow:var(--shadow);">
+      ${(L.history || []).slice().reverse().slice(0, 10).map(h => `
+        <div style="padding:10px 14px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:13px; font-weight:500;">${h.reason}</div>
+            <div style="font-size:11px; color:var(--text-light);">${new Date(h.date).toLocaleDateString()}</div>
+          </div>
+          <div style="font-weight:700; color:${h.points > 0 ? 'var(--success)' : 'var(--danger)'};">
+            ${h.points > 0 ? '+' : ''}${h.points} pts
+          </div>
+        </div>
+      `).join('') || '<div class="empty-state"><p>No activity yet</p></div>'}
+    </div>
+  `;
+}
+
+/* ============================================================
+   INVOICE VIEW
+   ============================================================ */
+function viewInvoice(id) {
+  const inv = Store.invoices.find(i => i.id === id);
+  if (!inv) return;
+  const subtotalAfterDiscount = inv.subtotal - (inv.discount || 0);
+  
+  document.getElementById('invoiceContent').innerHTML = `
+    <div class="invoice">
+      <div class="invoice-header">
+        <div>
+          <div class="invoice-logo"><i class="fas fa-cut"></i> TailorBook</div>
+          <div style="font-size:10px; color:var(--text-light);">GSTIN: ${inv.tailorGstin || 'N/A'}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:22px; color:var(--text-light);">INVOICE</div>
+          <div style="font-size:11px;">${inv.id}</div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; font-size:12px;">
+        <div>
+          <div style="color:var(--primary); font-size:10px; font-weight:600; margin-bottom:3px;">FROM</div>
+          <div><strong>${inv.tailorName}</strong></div>
+          <div style="color:var(--text-light);">${inv.tailorAddress}<br>Phone: ${inv.tailorPhone}</div>
+        </div>
+        <div>
+          <div style="color:var(--primary); font-size:10px; font-weight:600; margin-bottom:3px;">TO</div>
+          <div><strong>${inv.customerName}</strong></div>
+          <div style="color:var(--text-light);">${inv.customerAddress || ''}<br>Phone: ${inv.customerPhone}</div>
+        </div>
+      </div>
+      <div style="font-size:11px; margin-bottom:12px;">Date: ${new Date(inv.date).toLocaleDateString()} • Booking: ${inv.bookingId}</div>
+      <table class="invoice-table">
+        <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th style="text-align:right;">Amount</th></tr></thead>
+        <tbody>${inv.items.map(i => `<tr>
+          <td>${i.name}</td>
+          <td style="text-align:center;">${i.qty}</td>
+          <td style="text-align:center;">₹${i.price.toLocaleString()}</td>
+          <td style="text-align:right;">₹${(i.price * i.qty).toLocaleString()}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+      <div style="margin-left:auto; width:280px; font-size:12px;">
+        <div class="summary-row"><span>Subtotal</span><span>₹${inv.subtotal.toLocaleString()}</span></div>
+        ${inv.discount > 0 ? `<div class="summary-row discount"><span>Offer: ${inv.offerName || 'Discount'}</span><span>-₹${inv.discount.toLocaleString()}</span></div>` : ''}
+        <div class="summary-row"><span>Taxable Amount</span><span>₹${subtotalAfterDiscount.toLocaleString()}</span></div>
+        <div class="summary-row"><span>CGST (9%)</span><span>₹${inv.cgst.toLocaleString()}</span></div>
+        <div class="summary-row"><span>SGST (9%)</span><span>₹${inv.sgst.toLocaleString()}</span></div>
+        <div class="summary-row total"><span>Grand Total</span><span>₹${inv.total.toLocaleString()}</span></div>
+      </div>
+    </div>
+  `;
+  openModal('invoiceModal');
+}
+
+/* ============================================================
+   TAILOR: DASHBOARD
+   ============================================================ */
+function renderTailorDash() {
+  const t = Store.getMyTailor();
+  if (!t) { navigate('home'); return; }
+  const myBookings = Store.bookings.filter(b => b.tailorId === t.id);
+  const pending = myBookings.filter(b => b.status === 'pending');
+  const accepted = myBookings.filter(b => b.status === 'accepted');
+  const completed = myBookings.filter(b => b.status === 'completed');
+  const revenue = completed.reduce((s, b) => s + b.total, 0);
+  
+  document.getElementById('tailorStats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-label">Pending</div><div class="stat-value">${pending.length}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-check"></i></div><div class="stat-label">Active</div><div class="stat-value">${accepted.length}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-indian-rupee-sign"></i></div><div class="stat-label">Revenue</div><div class="stat-value">₹${revenue.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-box"></i></div><div class="stat-label">Completed</div><div class="stat-value">${completed.length}</div></div>
+  `;
+  
+  document.getElementById('pendingBookings').innerHTML = pending.length === 0
+    ? `<div class="empty-state"><i class="fas fa-inbox"></i><h3>No pending requests</h3></div>`
+    : pending.map(b => renderBookingCard(b, true)).join('');
+}
+
+/* ============================================================
+   TAILOR: BOOKINGS
+   ============================================================ */
+function renderTailorBookings(filter) {
+  const t = Store.getMyTailor();
+  if (!t) return;
+  let list = Store.bookings.filter(b => b.tailorId === t.id);
+  if (filter !== 'all') list = list.filter(b => b.status === filter);
+  document.getElementById('allBookingsList').innerHTML = list.length === 0
+    ? `<div class="empty-state"><i class="fas fa-calendar-times"></i><h3>No bookings</h3></div>`
+    : list.map(b => renderBookingCard(b, true)).join('');
+}
+function filterBookings(filter, btn) {
+  document.querySelectorAll('#view-tbookings .btn').forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-secondary'); });
+  btn.classList.remove('btn-secondary'); btn.classList.add('btn-primary');
+  renderTailorBookings(filter);
+}
+
+function renderBookingCard(b, showActions = false) {
+  return `
+    <div class="booking-card ${b.status}">
+      <div class="booking-header">
+        <div>
+          <div class="booking-id">${b.id}</div>
+          <div style="font-size:12px; margin-top:2px;"><strong>${b.customerName}</strong> • ${b.customerPhone}</div>
+          <div style="font-size:11px; color:var(--text-light); margin-top:2px;">
+            ${b.type === 'visit' ? '🏪 Visit' : '🚚 Delivery'} • 📅 ${new Date(b.scheduledAt).toLocaleString()}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <span class="status-pill status-${b.status}">${b.status.toUpperCase()}</span>
+          <div style="font-size:15px; font-weight:700; color:var(--primary); margin-top:3px;">₹${b.total.toLocaleString()}</div>
+        </div>
+      </div>
+      <div style="font-size:11px; color:var(--text-light); padding:6px 0; border-top:1px dashed var(--border); margin-top:6px;">
+        <strong>Items:</strong> ${b.items.map(i => `${i.name} (x${i.qty})`).join(', ')}
+      </div>
+      ${b.offerName ? `<div style="font-size:11px; color:var(--success); margin-top:3px;"><i class="fas fa-tag"></i> Offer: ${b.offerName} (saved ₹${b.discount})</div>` : ''}
+      ${b.delayReason ? `<div style="background:#fff3cd; padding:6px; border-radius:5px; font-size:11px; margin-top:6px;"><strong>Delay:</strong> ${b.delayReason}</div>` : ''}
+      ${b.rejectReason ? `<div style="background:#f8d7da; padding:6px; border-radius:5px; font-size:11px; margin-top:6px;"><strong>Rejected:</strong> ${b.rejectReason}</div>` : ''}
+      ${showActions ? `
+        <div class="booking-actions">
+          ${b.status === 'pending' ? `
+            <button class="btn btn-sm btn-success" onclick="acceptBooking('${b.id}')"><i class="fas fa-check"></i> Accept</button>
+            <button class="btn btn-sm btn-warning" onclick="delayBooking('${b.id}')"><i class="fas fa-clock"></i> Delay</button>
+            <button class="btn btn-sm btn-danger" onclick="rejectBooking('${b.id}')"><i class="fas fa-times"></i> Reject</button>
+          ` : ''}
+          ${b.status === 'accepted' ? `<button class="btn btn-sm btn-success" onclick="completeBooking('${b.id}')"><i class="fas fa-check-double"></i> Complete</button>` : ''}
+          <button class="btn btn-sm btn-outline" onclick="viewInvoice('${b.invoiceId}')"><i class="fas fa-file-invoice"></i> Invoice</button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function acceptBooking(id) {
+  const b = Store.bookings.find(x => x.id === id);
+  if (b) { b.status = 'accepted'; b.acceptedAt = Date.now(); Store.save(); toast('Booking accepted!'); renderView(document.querySelector('.view.active').id.replace('view-', '')); }
+}
+function delayBooking(id) {
+  document.getElementById('bookingActionBody').innerHTML = `
+    <h3 style="margin-bottom:12px;">Delay Booking</h3>
+    <div class="form-group"><label>New Date</label><input type="datetime-local" class="form-control" id="delay_date"></div>
+    <div class="form-group"><label>Reason</label><textarea class="form-control" id="delay_reason" rows="3"></textarea></div>
+    <button class="btn btn-warning" style="width:100%;" onclick="confirmDelay('${id}')">Confirm Delay</button>
+  `;
+  openModal('bookingActionModal');
+}
+function confirmDelay(id) {
+  const b = Store.bookings.find(x => x.id === id);
+  const reason = document.getElementById('delay_reason').value;
+  if (!reason) { toast('Reason required', 'error'); return; }
+  b.status = 'delayed'; b.delayReason = reason;
+  const newDate = document.getElementById('delay_date').value;
+  if (newDate) b.scheduledAt = newDate;
+  Store.save(); closeModal('bookingActionModal'); toast('Booking delayed');
+  renderView(document.querySelector('.view.active').id.replace('view-', ''));
+}
+function rejectBooking(id) {
+  document.getElementById('bookingActionBody').innerHTML = `
+    <h3 style="margin-bottom:12px;">Reject Booking</h3>
+    <div class="form-group"><label>Reason</label><textarea class="form-control" id="reject_reason" rows="3"></textarea></div>
+    <button class="btn btn-danger" style="width:100%;" onclick="confirmReject('${id}')">Confirm Rejection</button>
+  `;
+  openModal('bookingActionModal');
+}
+function confirmReject(id) {
+  const b = Store.bookings.find(x => x.id === id);
+  const reason = document.getElementById('reject_reason').value;
+  if (!reason) { toast('Reason required', 'error'); return; }
+  b.status = 'rejected'; b.rejectReason = reason;
+  const inv = Store.invoices.find(i => i.id === b.invoiceId);
+  if (inv) inv.status = 'Refunded';
+  Store.save(); closeModal('bookingActionModal'); toast('Booking rejected. Refund initiated.');
+  renderView(document.querySelector('.view.active').id.replace('view-', ''));
+}
+function completeBooking(id) {
+  const b = Store.bookings.find(x => x.id === id);
+  if (b) { b.status = 'completed'; b.completedAt = Date.now(); Store.save(); toast('Booking completed!'); renderView(document.querySelector('.view.active').id.replace('view-', '')); }
+}
+
+/* ============================================================
+   TAILOR: CATALOG
+   ============================================================ */
+function switchCatalogTab(tab, el) {
+  document.querySelectorAll('#view-tcatalog .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const t = Store.getMyTailor();
+  const content = document.getElementById('catalogContent');
+  
+  if (tab === 'portfolio') {
+    content.innerHTML = `
+      <div style="margin-bottom:12px;"><button class="btn btn-primary" onclick="openAddItem('portfolio')"><i class="fas fa-plus"></i> Add Portfolio</button></div>
+      ${(t.portfolio || []).length ? `<div class="items-grid">${t.portfolio.map(p => `
+        <div class="item-card">
+          <div class="item-img" style="background:linear-gradient(135deg, ${p.color});"><i class="fas fa-image"></i>
+            <div class="item-cat-badge" style="background:${getCategoryColor(p.category)};">${getCategoryName(p.category)}</div>
+          </div>
+          <div class="item-info">
+            <h4>${p.title}</h4>
+            <div class="item-price"><span class="current">₹${p.price.toLocaleString()}</span></div>
+            <button class="btn btn-sm btn-danger" style="width:100%;" onclick="deleteItem('portfolio', ${p.id})"><i class="fas fa-trash"></i> Delete</button>
+          </div>
+        </div>
+      `).join('')}</div>` : `<div class="empty-state"><i class="fas fa-images"></i><h3>No portfolio yet</h3></div>`}
+    `;
+  } else if (tab === 'products') {
+    content.innerHTML = `
+      <div style="margin-bottom:12px;"><button class="btn btn-primary" onclick="openAddItem('product')"><i class="fas fa-plus"></i> Add Product</button></div>
+      ${(t.products || []).length ? `<div class="items-grid">${t.products.map(p => `
+        <div class="item-card">
+          <div class="item-img" style="background:linear-gradient(135deg, ${p.color});"><i class="fas ${p.icon}"></i>
+            <div class="item-cat-badge" style="background:${getCategoryColor(p.category)};">${getCategoryName(p.category)}</div>
+          </div>
+          <div class="item-info">
+            <h4>${p.name}</h4>
+            <p style="font-size:10px; color:var(--text-light);">Stock: ${p.stock}</p>
+            <div class="item-price"><span class="current">₹${p.price.toLocaleString()}</span></div>
+            <button class="btn btn-sm btn-danger" style="width:100%;" onclick="deleteItem('products', ${p.id})"><i class="fas fa-trash"></i> Delete</button>
+          </div>
+        </div>
+      `).join('')}</div>` : `<div class="empty-state"><i class="fas fa-box-open"></i><h3>No products yet</h3></div>`}
+    `;
+  } else if (tab === 'services') {
+    content.innerHTML = `
+      <div style="margin-bottom:12px;"><button class="btn btn-primary" onclick="openAddItem('service')"><i class="fas fa-plus"></i> Add Service</button></div>
+      ${(t.services || []).map(s => `
+        <div style="background:white; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+            <div>
+              <h4 style="font-size:13px;">${s.name}</h4>
+              <div style="font-size:10px; color:var(--text-light);"><span class="cat-dot" style="background:${getCategoryColor(s.category)}"></span> ${getCategoryName(s.category)}${s.sub ? ' • ' + s.sub : ''}</div>
+            </div>
+            <button class="btn btn-sm btn-danger" onclick="deleteItem('services', ${s.id})"><i class="fas fa-trash"></i></button>
+          </div>
+          <div class="tier-grid">
+            ${s.tiers.map(tier => `
+              <div style="background:#f8f9fa; padding:8px; border-radius:6px; font-size:11px;">
+                <div style="font-weight:700; text-transform:uppercase; font-size:10px;">${tier.name}</div>
+                <div style="font-size:15px; font-weight:700; color:var(--primary); margin:3px 0;">₹${tier.price}</div>
+                <div style="color:var(--text-light);">${tier.days} days</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('') || `<div class="empty-state"><i class="fas fa-cut"></i><h3>No services yet</h3></div>`}
+    `;
+  } else if (tab === 'addons') {
+    content.innerHTML = `
+      <div style="margin-bottom:12px;"><button class="btn btn-primary" onclick="openAddItem('addon')"><i class="fas fa-plus"></i> Add Add-on</button></div>
+      ${(t.addons || []).length ? `<div class="addon-list">${t.addons.map(a => `
+        <div class="addon-item">
+          <div style="font-size:18px;"><i class="fas ${a.icon}"></i></div>
+          <div class="addon-info" style="flex:1;">
+            <div class="addon-name">${a.name}</div>
+            <div class="addon-price">+₹${a.price}</div>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="deleteItem('addons', ${a.id})"><i class="fas fa-trash"></i></button>
+        </div>
+      `).join('')}</div>` : `<div class="empty-state"><i class="fas fa-bolt"></i><h3>No add-ons yet</h3></div>`}
+    `;
+  } else if (tab === 'bundles') {
+    content.innerHTML = `
+      <div style="margin-bottom:12px;"><button class="btn btn-primary" onclick="openAddItem('bundle')"><i class="fas fa-plus"></i> Add Bundle</button></div>
+      ${(t.bundles || []).length ? t.bundles.map(b => `
+        <div style="background:linear-gradient(135deg, #fff5f5, #ffe5e7); border:1px solid #ffd0d5; border-radius:10px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h4 style="font-size:13px;">🎁 ${b.name}</h4>
+            <p style="font-size:11px; color:var(--text-light);">${b.desc}</p>
+          </div>
+          <div style="text-align:right;">
+            <div style="text-decoration:line-through; font-size:11px; color:var(--text-light);">₹${b.original.toLocaleString()}</div>
+            <div style="font-size:16px; font-weight:700; color:var(--primary);">₹${b.price.toLocaleString()}</div>
+            <button class="btn btn-sm btn-danger" onclick="deleteItem('bundles', ${b.id})"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('') : `<div class="empty-state"><i class="fas fa-box"></i><h3>No bundles yet</h3></div>`}
+    `;
+  } else if (tab === 'fabrics') {
+    content.innerHTML = `
+      <div style="margin-bottom:12px;"><button class="btn btn-primary" onclick="openAddItem('fabric')"><i class="fas fa-plus"></i> Add Fabric</button></div>
+      ${(t.fabrics || []).length ? t.fabrics.map(f => `
+        <div style="display:flex; gap:10px; padding:10px; background:white; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; align-items:center;">
+          <div style="width:30px; height:30px; border-radius:6px; background:${f.color};"></div>
+          <div style="flex:1;"><div style="font-weight:600; font-size:13px;">${f.name}</div><div style="font-size:11px; color:var(--text-light);">Stock: ${f.stock}m</div></div>
+          <div style="font-weight:700; color:var(--primary); font-size:13px;">₹${f.pricePerMeter}/m</div>
+          <button class="btn btn-sm btn-danger" onclick="deleteItem('fabrics', ${f.id})"><i class="fas fa-trash"></i></button>
+        </div>
+      `).join('') : `<div class="empty-state"><i class="fas fa-scroll"></i><h3>No fabrics yet</h3></div>`}
+    `;
+  }
+}
+
+function deleteItem(type, id) {
+  const t = Store.getMyTailor();
+  t[type] = (t[type] || []).filter(x => x.id !== id);
+  Store.save(); toast('Deleted');
+  renderView('tcatalog');
+}
+
+function openAddItem(type) {
+  let html = `<h3 style="margin-bottom:12px;">Add ${type}</h3>`;
+  if (type === 'portfolio') {
+    html += `
+      <div class="form-group"><label>Title</label><input type="text" class="form-control" id="ai_title"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Category</label>
+          <select class="form-control" id="ai_category">
+            <option value="men">Men</option><option value="women">Women</option>
+            <option value="children">Children</option><option value="unisex">Unisex</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Sub-category</label><input type="text" class="form-control" id="ai_sub"></div>
+      </div>
+      <div class="form-group"><label>Starting Price (₹)</label><input type="number" class="form-control" id="ai_price"></div>
+    `;
+  } else if (type === 'product') {
+    html += `
+      <div class="form-group"><label>Product Name</label><input type="text" class="form-control" id="ai_name"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Category</label>
+          <select class="form-control" id="ai_category">
+            <option value="men">Men</option><option value="women">Women</option>
+            <option value="children">Children</option><option value="unisex">Unisex</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Sub-category</label><input type="text" class="form-control" id="ai_sub"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Original Price (₹)</label><input type="number" class="form-control" id="ai_original"></div>
+        <div class="form-group"><label>Selling Price (₹)</label><input type="number" class="form-control" id="ai_price"></div>
+      </div>
+      <div class="form-group"><label>Stock</label><input type="number" class="form-control" id="ai_stock" value="10"></div>
+    `;
+  } else if (type === 'service') {
+    html += `
+      <div class="form-group"><label>Service Name</label><input type="text" class="form-control" id="ai_name"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Category</label>
+          <select class="form-control" id="ai_category">
+            <option value="men">Men</option><option value="women">Women</option>
+            <option value="children">Children</option><option value="unisex">Unisex</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Sub-category</label><input type="text" class="form-control" id="ai_sub"></div>
+      </div>
+      <h4 style="margin:10px 0 6px; font-size:13px;">Tiers</h4>
+      <div class="form-row">
+        <div class="form-group"><label>Basic (₹)</label><input type="number" class="form-control" id="ai_basic" value="800"></div>
+        <div class="form-group"><label>Premium (₹)</label><input type="number" class="form-control" id="ai_premium" value="1200"></div>
+      </div>
+      <div class="form-group"><label>Luxury (₹)</label><input type="number" class="form-control" id="ai_luxury" value="2500"></div>
+    `;
+  } else if (type === 'addon') {
+    html += `
+      <div class="form-group"><label>Add-on Name</label><input type="text" class="form-control" id="ai_name"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Price (₹)</label><input type="number" class="form-control" id="ai_price"></div>
+        <div class="form-group"><label>Icon (FontAwesome)</label><input type="text" class="form-control" id="ai_icon" value="fa-bolt" placeholder="fa-bolt"></div>
+      </div>
+    `;
+  } else if (type === 'bundle') {
+    html += `
+      <div class="form-group"><label>Bundle Name</label><input type="text" class="form-control" id="ai_name"></div>
+      <div class="form-group"><label>Description</label><input type="text" class="form-control" id="ai_desc"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Category</label>
+          <select class="form-control" id="ai_category">
+            <option value="men">Men</option><option value="women">Women</option>
+            <option value="children">Children</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Original Price (₹)</label><input type="number" class="form-control" id="ai_original"></div>
+      </div>
+      <div class="form-group"><label>Bundle Price (₹)</label><input type="number" class="form-control" id="ai_price"></div>
+    `;
+  } else if (type === 'fabric') {
+    html += `
+      <div class="form-group"><label>Fabric Name</label><input type="text" class="form-control" id="ai_name"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Price per Meter (₹)</label><input type="number" class="form-control" id="ai_price"></div>
+        <div class="form-group"><label>Stock (meters)</label><input type="number" class="form-control" id="ai_stock" value="50"></div>
+      </div>
+    `;
+  }
+  html += `<button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="saveNewItem('${type}')">Save</button>`;
+  document.getElementById('addItemBody').innerHTML = html;
+  openModal('addItemModal');
+}
+
+function saveNewItem(type) {
+  const t = Store.getMyTailor();
+  const colors = ['#667eea,#764ba2', '#f093fb,#f5576c', '#30cfd0,#330867', '#fa709a,#fee140', '#a8edea,#fed6e3'];
+  const icons = ['fa-tshirt', 'fa-vest-patches', 'fa-user-tie', 'fa-person-dress', 'fa-shirt'];
+  
+  if (type === 'portfolio') {
+    if (!t.portfolio) t.portfolio = [];
+    t.portfolio.push({
+      id: Date.now(), title: document.getElementById('ai_title').value,
+      category: document.getElementById('ai_category').value,
+      sub: document.getElementById('ai_sub').value,
+      price: +document.getElementById('ai_price').value,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  } else if (type === 'product') {
+    if (!t.products) t.products = [];
+    t.products.push({
+      id: Date.now(), name: document.getElementById('ai_name').value,
+      category: document.getElementById('ai_category').value,
+      sub: document.getElementById('ai_sub').value,
+      stock: +document.getElementById('ai_stock').value,
+      original: +document.getElementById('ai_original').value,
+      price: +document.getElementById('ai_price').value,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      icon: icons[Math.floor(Math.random() * icons.length)]
+    });
+  } else if (type === 'service') {
+    if (!t.services) t.services = [];
+    t.services.push({
+      id: Date.now(), name: document.getElementById('ai_name').value,
+      category: document.getElementById('ai_category').value,
+      sub: document.getElementById('ai_sub').value,
+      tiers: [
+        { tier: 'basic', name: 'Basic', price: +document.getElementById('ai_basic').value, days: 5, features: ['Standard'] },
+        { tier: 'premium', name: 'Premium', price: +document.getElementById('ai_premium').value, days: 3, features: ['Better finish', '1 fitting'], popular: true },
+        { tier: 'luxury', name: 'Luxury', price: +document.getElementById('ai_luxury').value, days: 2, features: ['Master tailor', 'Home measurement'] }
+      ]
+    });
+  } else if (type === 'addon') {
+    if (!t.addons) t.addons = [];
+    t.addons.push({
+      id: Date.now(), name: document.getElementById('ai_name').value,
+      price: +document.getElementById('ai_price').value,
+      icon: document.getElementById('ai_icon').value || 'fa-bolt',
+      desc: ''
+    });
+  } else if (type === 'bundle') {
+    if (!t.bundles) t.bundles = [];
+    t.bundles.push({
+      id: Date.now(), name: document.getElementById('ai_name').value,
+      desc: document.getElementById('ai_desc').value,
+      category: document.getElementById('ai_category').value,
+      original: +document.getElementById('ai_original').value,
+      price: +document.getElementById('ai_price').value
+    });
+  } else if (type === 'fabric') {
+    if (!t.fabrics) t.fabrics = [];
+    t.fabrics.push({
+      id: Date.now(), name: document.getElementById('ai_name').value,
+      pricePerMeter: +document.getElementById('ai_price').value,
+      stock: +document.getElementById('ai_stock').value,
+      color: '#cccccc'
+    });
+  }
+  Store.save(); closeModal('addItemModal'); toast('Added successfully!');
+  renderView('tcatalog');
+}
+
+/* ============================================================
+   TAILOR: OFFERS
+   ============================================================ */
+function renderTailorOffers() {
+  const t = Store.getMyTailor();
+  const offers = t.offers || [];
+  const now = Date.now();
+  const active = offers.filter(o => o.start <= now && o.end >= now);
+  const totalRedemptions = offers.reduce((s, o) => s + (o.used || 0), 0);
+  
+  document.getElementById('offerStats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-tag"></i></div><div class="stat-label">Active Offers</div><div class="stat-value">${active.length}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-shopping-bag"></i></div><div class="stat-label">Total Redemptions</div><div class="stat-value">${totalRedemptions}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-list"></i></div><div class="stat-label">Total Offers</div><div class="stat-value">${offers.length}</div></div>
+  `;
+  
+  document.getElementById('myOffersList').innerHTML = offers.length === 0
+    ? `<div class="empty-state"><i class="fas fa-tag"></i><h3>No offers yet</h3><p>Create your first offer to attract customers</p></div>`
+    : offers.map(o => {
+      const isActive = o.start <= now && o.end >= now && o.used < o.limit;
+      return `
+        <div class="offer-card" style="${!isActive ? 'opacity:0.6;' : ''}">
+          <div class="offer-icon"><i class="fas ${getOfferIcon(o.type)}"></i></div>
+          <div class="offer-content">
+            <div class="offer-title">${o.name} ${!isActive ? '<span style="color:var(--text-light); font-size:10px;">(Inactive)</span>' : ''}</div>
+            <div class="offer-desc">${o.type === 'percentage' || o.type === 'seasonal' ? o.value + '% off' : '₹' + o.value + ' off'} ${o.category ? 'on ' + getCategoryName(o.category) : ''}</div>
+            <div class="offer-tc">Min ₹${o.minOrder || 0} • Used: ${o.used || 0}/${o.limit} • ${o.code ? 'Code: ' + o.code : 'Auto-applied'}</div>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="deleteOffer(${o.id})"><i class="fas fa-trash"></i></button>
+        </div>
+      `;
+    }).join('');
+}
+
+function openCreateOffer() {
+  document.getElementById('addItemBody').innerHTML = `
+    <h3 style="margin-bottom:12px;">Create New Offer</h3>
+    <div class="form-group"><label>Offer Type</label>
+      <select class="form-control" id="of_type" onchange="toggleOfferFields()">
+        <option value="percentage">% Discount</option>
+        <option value="flat">Flat ₹ Off</option>
+        <option value="seasonal">Seasonal % Off</option>
+        <option value="coupon">Coupon Code</option>
+        <option value="first_order">First Order Discount</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Offer Name</label><input type="text" class="form-control" id="of_name" placeholder="e.g., 20% OFF Women's Wear"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Discount Value</label><input type="number" class="form-control" id="of_value" value="20"></div>
+      <div class="form-group"><label>Min Order (₹)</label><input type="number" class="form-control" id="of_min" value="1000"></div>
+    </div>
+    <div class="form-group"><label>Category (optional)</label>
+      <select class="form-control" id="of_category">
+        <option value="">All Categories</option>
+        <option value="men">Men</option><option value="women">Women</option>
+        <option value="children">Children</option>
+      </select>
+    </div>
+    <div id="couponField" style="display:none;">
+      <div class="form-group"><label>Coupon Code</label><input type="text" class="form-control" id="of_code" placeholder="e.g., SAVE100"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Valid Days</label><input type="number" class="form-control" id="of_days" value="30"></div>
+      <div class="form-group"><label>Usage Limit</label><input type="number" class="form-control" id="of_limit" value="100"></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="saveOffer()">Create Offer</button>
+  `;
+  openModal('addItemModal');
+}
+
+function toggleOfferFields() {
+  const type = document.getElementById('of_type').value;
+  document.getElementById('couponField').style.display = type === 'coupon' ? 'block' : 'none';
+}
+
+function saveOffer() {
+  const t = Store.getMyTailor();
+  if (!t.offers) t.offers = [];
+  const type = document.getElementById('of_type').value;
+  const name = document.getElementById('of_name').value;
+  const value = +document.getElementById('of_value').value;
+  const minOrder = +document.getElementById('of_min').value;
+  const category = document.getElementById('of_category').value || null;
+  const days = +document.getElementById('of_days').value;
+  const limit = +document.getElementById('of_limit').value;
+  const code = type === 'coupon' ? document.getElementById('of_code').value : null;
+  
+  if (!name) { toast('Name required', 'error'); return; }
+  
+  t.offers.push({
+    id: Date.now(), name, type, value, minOrder, category, code,
+    start: Date.now(), end: Date.now() + days * 86400000,
+    limit, used: 0
+  });
+  Store.save(); closeModal('addItemModal'); toast('Offer created!');
+  renderTailorOffers();
+}
+
+function deleteOffer(id) {
+  const t = Store.getMyTailor();
+  t.offers = (t.offers || []).filter(o => o.id !== id);
+  Store.save(); toast('Offer deleted');
+  renderTailorOffers();
+}
+
+/* ============================================================
+   TAILOR: BILLING
+   ============================================================ */
+function renderTailorBilling() {
+  const t = Store.getMyTailor();
+  const myInvoices = Store.invoices.filter(i => i.tailorId === t.id);
+  const totalRevenue = myInvoices.reduce((s, i) => s + i.total, 0);
+  const totalDiscount = myInvoices.reduce((s, i) => s + (i.discount || 0), 0);
+  
+  document.getElementById('tailorBillStats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-indian-rupee-sign"></i></div><div class="stat-label">Total Revenue</div><div class="stat-value">₹${totalRevenue.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#d4edda; color:var(--success);"><i class="fas fa-tag"></i></div><div class="stat-label">Discounts Given</div><div class="stat-value">₹${totalDiscount.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-receipt"></i></div><div class="stat-label">Invoices</div><div class="stat-value">${myInvoices.length}</div></div>
+  `;
+  
+  document.getElementById('tailorBillsTable').innerHTML = myInvoices.length === 0
+    ? `<div class="empty-state"><i class="fas fa-file-invoice"></i><h3>No invoices yet</h3></div>`
+    : `<table><thead><tr><th>Invoice #</th><th>Customer</th><th>Date</th><th>Amount</th><th>Discount</th><th>Action</th></tr></thead>
+       <tbody>${myInvoices.map(i => `<tr>
+         <td><strong>${i.id}</strong></td>
+         <td>${i.customerName}</td>
+         <td>${new Date(i.date).toLocaleDateString()}</td>
+         <td><strong>₹${i.total.toLocaleString()}</strong></td>
+         <td style="color:var(--success);">${i.discount ? '₹' + i.discount.toLocaleString() : '-'}</td>
+         <td><button class="btn btn-sm btn-primary" onclick="viewInvoice('${i.id}')"><i class="fas fa-eye"></i></button></td>
+       </tr>`).join('')}</tbody></table>`;
+}
+
+/* ============================================================
+   TAILOR: PROFIT
+   ============================================================ */
+function renderTailorProfit() {
+  const t = Store.getMyTailor();
+  const completed = Store.bookings.filter(b => b.tailorId === t.id && b.status === 'completed');
+  let totalRevenue = 0, totalDiscount = 0, totalGst = 0;
+  completed.forEach(b => {
+    totalRevenue += b.total;
+    totalDiscount += b.discount || 0;
+    totalGst += (b.cgst || 0) + (b.sgst || 0);
+  });
+  const netRevenue = totalRevenue - totalGst - totalDiscount;
+  
+  document.getElementById('profitStats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-indian-rupee-sign"></i></div><div class="stat-label">Total Revenue</div><div class="stat-value">₹${totalRevenue.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#fff3cd; color:var(--warning);"><i class="fas fa-tag"></i></div><div class="stat-label">Offer Discounts</div><div class="stat-value">₹${totalDiscount.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#d1ecf1; color:var(--info);"><i class="fas fa-receipt"></i></div><div class="stat-label">GST Collected</div><div class="stat-value">₹${totalGst.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#d4edda; color:var(--success);"><i class="fas fa-chart-line"></i></div><div class="stat-label">Net Revenue</div><div class="stat-value" style="color:var(--success);">₹${netRevenue.toLocaleString()}</div></div>
+  `;
+  
+  document.getElementById('profitBreakdown').innerHTML = completed.length === 0
+    ? `<div class="empty-state"><i class="fas fa-chart-pie"></i><h3>No completed orders yet</h3></div>`
+    : `<table><thead><tr><th>Booking</th><th>Customer</th><th>Total</th><th>Discount</th><th>GST</th><th>Net</th></tr></thead>
+       <tbody>${completed.map(b => `<tr>
+         <td><strong>${b.id}</strong></td>
+         <td>${b.customerName}</td>
+         <td>₹${b.total.toLocaleString()}</td>
+         <td style="color:var(--success);">${b.discount ? '₹' + b.discount.toLocaleString() : '-'}</td>
+         <td>₹${((b.cgst || 0) + (b.sgst || 0)).toLocaleString()}</td>
+         <td style="font-weight:700;">₹${(b.total - (b.cgst || 0) - (b.sgst || 0)).toLocaleString()}</td>
+       </tr>`).join('')}</tbody></table>`;
+}
+
+/* ============================================================
+   TAILOR: SEARCH INSIGHTS
+   ============================================================ */
+function renderSearchHistory() {
+  const history = Store.searchHistory.slice().reverse().slice(0, 50);
+  document.getElementById('searchHistoryTable').innerHTML = history.length === 0
+    ? `<div class="empty-state"><i class="fas fa-search"></i><h3>No searches yet</h3></div>`
+    : `<table><thead><tr><th>Query</th><th>City</th><th>Category</th><th>When</th><th>Action</th></tr></thead>
+       <tbody>${history.map(h => `<tr>
+         <td><strong>"${h.query}"</strong></td>
+         <td>${h.city || 'All'}</td>
+         <td>${h.category ? getCategoryName(h.category) : 'All'}</td>
+         <td>${new Date(h.timestamp).toLocaleString()}</td>
+         <td><button class="btn btn-sm btn-primary" onclick="quickAddFromSearch('${h.query}')"><i class="fas fa-plus"></i> Add Service</button></td>
+       </tr>`).join('')}</tbody></table>`;
+}
+
+function quickAddFromSearch(query) {
+  toast(`Opening add form for: "${query}"`);
+  openAddItem('service');
+  setTimeout(() => {
+    const nameField = document.getElementById('ai_name');
+    if (nameField) nameField.value = query;
+  }, 100);
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderHome();
+  updateAuthUI();
+  Store.updateCartBadge();
+  document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('active'); });
+  });
+});
+</script>
+</body>
+</html>
